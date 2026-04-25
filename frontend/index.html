@@ -1,0 +1,1961 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>ChemForge— Molecular Intelligence Platform</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=JetBrains+Mono:wght@300;400;600&family=Rajdhani:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+
+<style>
+:root{
+  --bg0:#020810;--bg1:#060d1a;--bg2:#0a1428;--bg3:#0d1830;--bg4:#111e3a;
+  --cyan:#00e5ff;--cyan8:rgba(0,229,255,.08);--cyan15:rgba(0,229,255,.15);--cyan30:rgba(0,229,255,.30);
+  --green:#39ff14;--magenta:#ff2d78;--amber:#ffb300;--violet:#a855f7;--teal:#00bfb3;
+  --b0:rgba(0,229,255,.10);--b1:rgba(0,229,255,.28);
+  --t0:#e8f4fd;--t1:#7899b4;--t2:#3a5a78;
+  --fH:'Orbitron',monospace;--fD:'JetBrains Mono',monospace;--fB:'Rajdhani',sans-serif;--fC:'Space Mono',monospace;
+  --gC:0 0 18px rgba(0,229,255,.35),0 0 36px rgba(0,229,255,.12);
+  --gG:0 0 18px rgba(57,255,20,.35);
+  --sw:72px;--th:58px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg0);color:var(--t0);font-family:var(--fB);font-size:14px;min-height:100vh;overflow-x:hidden}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:var(--bg1)}
+::-webkit-scrollbar-thumb{background:rgba(0,229,255,.25);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--cyan)}
+#topbar{position:fixed;top:0;left:0;right:0;height:var(--th);background:rgba(6,13,26,.97);border-bottom:1px solid var(--b0);display:flex;align-items:center;padding:0 16px;z-index:1000;backdrop-filter:blur(20px);gap:14px;}
+.brand{display:flex;align-items:center;gap:9px;text-decoration:none}
+.brand-icon{width:34px;height:34px;background:linear-gradient(135deg,var(--cyan),var(--teal));border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:17px;color:var(--bg0);box-shadow:var(--gC);flex-shrink:0}
+.brand-name{font-family:var(--fH);font-size:13px;font-weight:700;letter-spacing:2px;background:linear-gradient(90deg,var(--cyan),var(--green));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.brand-sub{font-size:9px;color:var(--t2);letter-spacing:.8px;font-family:var(--fD);text-transform:uppercase;display:block;margin-top:-2px}
+.topbar-inp{flex:1;max-width:560px;position:relative}
+.topbar-inp input{width:100%;background:rgba(0,229,255,.04);border:1px solid var(--b0);border-radius:8px;padding:8px 38px 8px 13px;color:var(--t0);font-family:var(--fD);font-size:12px;outline:none;transition:.2s;}
+.topbar-inp input:focus{border-color:var(--cyan);background:var(--cyan8);box-shadow:0 0 0 3px rgba(0,229,255,.09)}
+.topbar-inp input::placeholder{color:var(--t2)}
+.topbar-inp .go{position:absolute;right:4px;top:50%;transform:translateY(-50%);background:var(--cyan);border:none;border-radius:5px;width:28px;height:28px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--bg0);font-size:11px;transition:.2s;}
+.topbar-inp .go:hover{background:var(--green);transform:translateY(-50%) scale(1.08)}
+.tb-pills{display:flex;gap:5px}
+.tb-pill{padding:4px 11px;border-radius:20px;border:1px solid var(--b0);background:transparent;color:var(--t1);font-family:var(--fB);font-size:10px;font-weight:600;letter-spacing:.8px;text-transform:uppercase;cursor:pointer;transition:.2s;}
+.tb-pill:hover{border-color:var(--cyan);color:var(--cyan);background:var(--cyan8)}
+.tb-status{display:flex;align-items:center;gap:6px;padding:4px 10px;background:rgba(57,255,20,.06);border:1px solid rgba(57,255,20,.2);border-radius:20px;font-family:var(--fD);font-size:10px;color:var(--green);margin-left:auto;}
+.tb-status .dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.7)}}
+#sidebar{position:fixed;top:var(--th);left:0;bottom:0;width:var(--sw);background:rgba(6,13,26,.98);border-right:1px solid var(--b0);display:flex;flex-direction:column;align-items:center;padding:10px 0;gap:3px;z-index:900;}
+.nv{width:50px;height:50px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:10px;cursor:pointer;transition:.2s;position:relative;gap:2px;border:1px solid transparent;}
+.nv i{font-size:15px;color:var(--t2);transition:.2s}
+.nv span{font-size:7.5px;font-family:var(--fH);font-weight:700;letter-spacing:.5px;color:var(--t2);text-transform:uppercase;transition:.2s}
+.nv:hover{background:var(--cyan8);border-color:var(--b1)}
+.nv:hover i,.nv:hover span{color:var(--cyan)}
+.nv.active{background:rgba(0,229,255,.11);border-color:var(--cyan);box-shadow:0 0 10px rgba(0,229,255,.18)}
+.nv.active i,.nv.active span{color:var(--cyan)}
+.nv.active::before{content:'';position:absolute;left:-1px;top:22%;bottom:22%;width:2px;background:var(--cyan);border-radius:2px;box-shadow:var(--gC)}
+.nvd{width:28px;height:1px;background:var(--b0);margin:4px 0}
+#main{margin-top:var(--th);margin-left:var(--sw);min-height:calc(100vh - var(--th))}
+.pg{display:none;padding:18px;animation:fadeUp .25s ease}
+.pg.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.sh{display:flex;align-items:center;gap:11px;margin-bottom:18px;padding-bottom:13px;border-bottom:1px solid var(--b0)}
+.sh-ic{width:36px;height:36px;background:rgba(0,229,255,.08);border:1px solid var(--b1);border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--cyan);font-size:15px}
+.sh h2{font-family:var(--fH);font-size:15px;font-weight:700;letter-spacing:2px;color:var(--t0);text-transform:uppercase;margin:0}
+.sh p{font-size:10px;color:var(--t2);font-family:var(--fD);margin:0}
+.card2{background:var(--bg3);border:1px solid var(--b0);border-radius:11px;padding:15px;position:relative;overflow:hidden;transition:.2s}
+.card2::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(0,229,255,.2),transparent);opacity:0;transition:.3s}
+.card2:hover{border-color:var(--b1);box-shadow:0 4px 20px rgba(0,0,0,.25)}
+.card2:hover::before{opacity:1}
+.ct{font-family:var(--fH);font-size:9.5px;font-weight:700;letter-spacing:1.8px;text-transform:uppercase;color:var(--cyan);margin-bottom:11px;display:flex;align-items:center;gap:6px}
+.ci{background:rgba(0,229,255,.03);border:1px solid var(--b0);border-radius:6px;padding:8px 13px;color:var(--t0);font-family:var(--fD);font-size:12px;width:100%;outline:none;transition:.2s}
+.ci:focus{border-color:var(--cyan);background:var(--cyan8);box-shadow:0 0 0 3px rgba(0,229,255,.08)}
+.ci::placeholder{color:var(--t2)}
+.cl{font-family:var(--fH);font-size:8.5px;letter-spacing:1.3px;text-transform:uppercase;color:var(--t1);display:block;margin-bottom:4px}
+.cs{background:var(--bg3);border:1px solid var(--b0);border-radius:6px;padding:7px 11px;color:var(--t0);font-family:var(--fD);font-size:12px;width:100%;outline:none;cursor:pointer;transition:.2s}
+.cs:focus{border-color:var(--cyan)}
+.cta{background:rgba(0,229,255,.03);border:1px solid var(--b0);border-radius:6px;padding:9px 13px;color:var(--t0);font-family:var(--fC);font-size:11px;width:100%;resize:vertical;outline:none;transition:.2s;min-height:75px;line-height:1.6}
+.cta:focus{border-color:var(--cyan);background:var(--cyan8)}
+.btn-c{background:linear-gradient(135deg,rgba(0,229,255,.11),rgba(0,191,179,.07));border:1px solid var(--cyan);border-radius:6px;color:var(--cyan);font-family:var(--fH);font-size:8.5px;font-weight:700;letter-spacing:1.8px;text-transform:uppercase;padding:8px 16px;cursor:pointer;transition:.2s;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.btn-c:hover{background:rgba(0,229,255,.18);box-shadow:var(--gC);transform:translateY(-1px)}
+.btn-c:active{transform:translateY(0)}
+.btn-g{border-color:var(--green);color:var(--green);background:rgba(57,255,20,.07)}
+.btn-g:hover{background:rgba(57,255,20,.14);box-shadow:var(--gG)}
+.btn-a{border-color:var(--amber);color:var(--amber);background:rgba(255,179,0,.07)}
+.btn-m{border-color:var(--magenta);color:var(--magenta);background:rgba(255,45,120,.07)}
+.btn-v{border-color:var(--violet);color:var(--violet);background:rgba(168,85,247,.07)}
+.bic{width:30px;height:30px;border-radius:6px;border:1px solid var(--b0);background:transparent;color:var(--t1);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:12px;transition:.2s}
+.bic:hover{border-color:var(--cyan);color:var(--cyan);background:var(--cyan8)}
+.pg2{display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:7px}
+.pc{background:rgba(0,229,255,.035);border:1px solid rgba(0,229,255,.09);border-radius:8px;padding:9px 11px;transition:.2s}
+.pc:hover{background:var(--cyan8);border-color:var(--b1)}
+.pc .pl{font-family:var(--fH);font-size:7.5px;letter-spacing:.9px;color:var(--t2);text-transform:uppercase;margin-bottom:3px}
+.pc .pv{font-family:var(--fD);font-size:15px;font-weight:700;color:var(--cyan);line-height:1}
+.pc .pu{font-family:var(--fD);font-size:8.5px;color:var(--t2);margin-top:2px}
+.pc.ok .pv{color:var(--green)}.pc.warn .pv{color:var(--amber)}.pc.bad .pv{color:var(--magenta)}
+.fbadge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-family:var(--fH);font-size:8px;letter-spacing:.9px;text-transform:uppercase;font-weight:700}
+.fbadge.pass{background:rgba(57,255,20,.09);border:1px solid rgba(57,255,20,.28);color:var(--green)}
+.fbadge.fail{background:rgba(255,45,120,.09);border:1px solid rgba(255,45,120,.28);color:var(--magenta)}
+.fbadge.warn{background:rgba(255,179,0,.09);border:1px solid rgba(255,179,0,.28);color:var(--amber)}
+.m2d{background:rgba(255,255,255,.025);border:1px solid var(--b0);border-radius:10px;overflow:hidden;position:relative;min-height:260px;display:flex;align-items:center;justify-content:center}
+.m2d svg{max-width:100%;height:auto}
+.cdw{background:#fff;border-radius:10px;overflow:hidden;display:flex;align-items:center;justify-content:center;border:1px solid var(--b0)}
+.itabs{display:flex;gap:1px;border-bottom:1px solid var(--b0);margin-bottom:14px;flex-wrap:wrap}
+.itab{padding:7px 15px;font-family:var(--fH);font-size:8.5px;font-weight:700;letter-spacing:1.3px;text-transform:uppercase;color:var(--t2);cursor:pointer;border-bottom:2px solid transparent;transition:.2s}
+.itab:hover{color:var(--cyan)}
+.itab.active{color:var(--cyan);border-bottom-color:var(--cyan)}
+.cb{background:var(--bg0);border:1px solid var(--b0);border-radius:8px;padding:11px 14px;font-family:var(--fC);font-size:10.5px;line-height:1.7;color:var(--t0);overflow:auto;max-height:190px;white-space:pre-wrap;word-break:break-all}
+.spin2{width:32px;height:32px;border:2px solid rgba(0,229,255,.18);border-top-color:var(--cyan);border-radius:50%;animation:sp .75s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.lov{position:absolute;inset:0;background:rgba(2,8,16,.83);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;z-index:10;border-radius:inherit;backdrop-filter:blur(4px)}
+.lov p{font-family:var(--fH);font-size:9px;letter-spacing:2px;color:var(--cyan);text-transform:uppercase}
+.al{border-radius:8px;padding:9px 13px;font-family:var(--fD);font-size:11px;display:flex;align-items:flex-start;gap:7px}
+.al.err{background:rgba(255,45,120,.09);border:1px solid rgba(255,45,120,.22);color:#ff8faa}
+.al.suc{background:rgba(57,255,20,.07);border:1px solid rgba(57,255,20,.18);color:#7dff5e}
+.al.inf{background:rgba(0,229,255,.07);border:1px solid var(--b1);color:var(--cyan)}
+.al.wrn{background:rgba(255,179,0,.07);border:1px solid rgba(255,179,0,.22);color:var(--amber)}
+.ct2{width:100%;border-collapse:separate;border-spacing:0 3px;font-family:var(--fD);font-size:10.5px}
+.ct2 th{font-family:var(--fH);font-size:7.5px;letter-spacing:1.3px;text-transform:uppercase;color:var(--t2);padding:7px 11px;text-align:left;border-bottom:1px solid var(--b0)}
+.ct2 td{padding:7px 11px;color:var(--t0);background:rgba(255,255,255,.018)}
+.ct2 tr:hover td{background:rgba(0,229,255,.04)}
+.ct2 .hi{color:var(--cyan);font-weight:700}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.g12{display:grid;grid-template-columns:1fr 2fr;gap:14px}
+.g21{display:grid;grid-template-columns:2fr 1fr;gap:14px}
+@media(max-width:1100px){.g3{grid-template-columns:1fr 1fr}.g21,.g12{grid-template-columns:1fr}}
+@media(max-width:768px){.g2,.g3{grid-template-columns:1fr}}
+.mpl{display:flex;flex-direction:column;align-items:center;justify-content:center;height:240px;gap:11px}
+.mpl i{font-size:44px;color:var(--t2);opacity:.35}
+.mpl p{font-family:var(--fH);font-size:9px;letter-spacing:1.8px;color:var(--t2);text-transform:uppercase;text-align:center}
+.vcr{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:7px;background:rgba(0,0,0,.28);border-radius:7px;border:1px solid var(--b0);margin-top:7px}
+.vcl{font-family:var(--fH);font-size:8px;letter-spacing:.9px;color:var(--t2);text-transform:uppercase;min-width:52px}
+.vbg{display:flex;gap:2px}
+.vb{padding:3px 9px;background:transparent;border:1px solid var(--b0);border-radius:4px;color:var(--t1);font-size:10px;font-family:var(--fD);cursor:pointer;transition:.15s}
+.vb:hover{border-color:var(--cyan);color:var(--cyan)}
+.vb.active{border-color:var(--cyan);color:var(--cyan);background:var(--cyan8)}
+.mchips{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:11px}
+.mc{padding:3px 11px;background:rgba(0,229,255,.04);border:1px solid var(--b0);border-radius:20px;font-family:var(--fD);font-size:9.5px;color:var(--t1);cursor:pointer;transition:.15s}
+.mc:hover{border-color:var(--cyan);color:var(--cyan);background:var(--cyan8)}
+.mc.d:hover{color:var(--violet);border-color:var(--violet)}
+.mc.n:hover{color:var(--green);border-color:var(--green)}
+#toasts{position:fixed;bottom:18px;right:18px;z-index:9990;display:flex;flex-direction:column;gap:7px}
+.toast2{padding:11px 15px;border-radius:9px;font-family:var(--fD);font-size:11px;backdrop-filter:blur(18px);display:flex;align-items:center;gap:7px;max-width:290px;animation:toastIn .28s ease}
+@keyframes toastIn{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+.toast2.suc{background:rgba(57,255,20,.13);border:1px solid rgba(57,255,20,.28);color:var(--green)}
+.toast2.err{background:rgba(255,45,120,.13);border:1px solid rgba(255,45,120,.28);color:var(--magenta)}
+.toast2.inf{background:rgba(0,229,255,.1);border:1px solid var(--b1);color:var(--cyan)}
+.dz{border:2px dashed var(--b0);border-radius:9px;padding:26px;text-align:center;cursor:pointer;transition:.2s}
+.dz:hover,.dz.over{border-color:var(--cyan);background:var(--cyan8)}
+.dz i{font-size:28px;color:var(--t2);margin-bottom:7px;display:block}
+.dz p{font-family:var(--fH);font-size:9px;letter-spacing:1.8px;color:var(--t2);text-transform:uppercase}
+.qp{display:flex;justify-content:space-between;align-items:center;padding:7px 11px;background:rgba(168,85,247,.05);border:1px solid rgba(168,85,247,.13);border-radius:7px;margin-bottom:5px;font-family:var(--fD);font-size:11px}
+.qpl{color:var(--t1)}.qpv{color:var(--violet);font-weight:700}
+.sbar{flex:1;height:5px;background:var(--bg4);border-radius:3px;overflow:hidden}
+.sbar .f{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--cyan),var(--green));transition:width .7s ease}
+.sv{font-family:var(--fD);font-size:11px;font-weight:700;color:var(--cyan);min-width:44px;text-align:right}
+.fpbits{display:flex;flex-wrap:wrap;gap:1px;background:var(--bg0);border-radius:6px;padding:5px;border:1px solid var(--b0)}
+.fpb{width:4px;height:4px;background:var(--bg4);border-radius:.5px}
+.fpb.on{background:var(--cyan);box-shadow:0 0 2px var(--cyan)}
+.drc{background:var(--bg3);border:1px solid var(--b0);border-radius:9px;padding:11px;transition:.2s;cursor:pointer}
+.drc:hover{border-color:var(--b1);background:var(--bg4);transform:translateY(-1px)}
+.drc-name{font-family:var(--fH);font-size:10px;color:var(--t0);margin-bottom:3px}
+.drc-id{font-family:var(--fD);font-size:8.5px;color:var(--cyan);letter-spacing:.9px}
+.drc-props{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}
+.dpp{padding:2px 7px;background:var(--cyan8);border:1px solid var(--b0);border-radius:20px;font-family:var(--fD);font-size:8.5px;color:var(--t1)}
+.vi{display:flex;align-items:center;gap:5px;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.03);font-family:var(--fD);font-size:10.5px}
+.vi:last-child{border-bottom:none}
+.vi.p i{color:var(--green)}.vi.f i{color:var(--magenta)}
+.cpr{height:4px;background:var(--bg4);border-radius:2px;overflow:hidden}
+.cpr .f{height:100%;border-radius:2px;background:linear-gradient(90deg,var(--cyan),var(--green));transition:width 1s ease}
+.modal-content{background:var(--bg2);border:1px solid var(--b1);border-radius:13px;color:var(--t0)}
+.modal-header{border-bottom:1px solid var(--b0);padding:15px 18px}
+.modal-title{font-family:var(--fH);font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--cyan)}
+.modal-body{padding:18px}
+.btn-close{filter:invert(1) brightness(.45)}
+.fp-panel{background:rgba(0,229,255,.03);border:1px solid var(--b0);border-radius:8px;padding:10px 12px;margin-bottom:6px;transition:.15s;cursor:pointer}
+.fp-panel:hover{border-color:var(--b1);background:var(--cyan8)}
+.fp-panel .fpn{font-family:var(--fH);font-size:9px;letter-spacing:1.2px;color:var(--t0);margin-bottom:4px}
+.fp-panel .fpd{font-family:var(--fD);font-size:10px;color:var(--t2);margin-bottom:6px}
+.fp-density-bar{height:3px;background:var(--bg4);border-radius:2px;overflow:hidden;margin-bottom:2px}
+.fp-density-bar .f{height:100%;background:linear-gradient(90deg,var(--violet),var(--cyan));border-radius:2px;transition:width .6s}
+.sc{font-family:var(--fC);font-size:13px;letter-spacing:.4px;line-height:2;word-break:break-all}
+.sC{color:#7deff5}.sN{color:#66b3ff}.sO{color:#ff6b6b}.sS{color:#ffd93d}
+.sF{color:#95e97a}.sCl{color:#a8e6cf}.sBr{color:#e88c5a}.sP{color:#ffab91}
+.sBond{color:var(--t2)}.sRing{color:var(--magenta)}.sBranch{color:var(--amber)}
+.sk{background:linear-gradient(90deg,var(--bg3) 25%,var(--bg4) 50%,var(--bg3) 75%);background-size:200% 100%;animation:sh 1.4s infinite;border-radius:6px}
+@keyframes sh{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.glow-c{color:var(--cyan);text-shadow:0 0 10px rgba(0,229,255,.45)}
+.glow-g{color:var(--green);text-shadow:0 0 10px rgba(57,255,20,.45)}
+input[type=range]{-webkit-appearance:none;width:100%;height:4px;background:var(--bg4);border-radius:2px;outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:var(--cyan);cursor:pointer;box-shadow:0 0 5px var(--cyan)}
+.fmt-block{position:relative}
+.fmt-copy{position:absolute;top:10px;right:10px}
+</style>
+</head>
+<body>
+
+<header id="topbar">
+  <a class="brand" href="#">
+    <div class="brand-icon"><i class="fa-solid fa-atom"></i></div>
+    <div><span class="brand-name">ChemForge</span><span class="brand-sub">Molecular Platform v2.0</span></div>
+  </a>
+  <div class="topbar-inp">
+    <input id="tb-smiles" type="text" placeholder="SMILES · InChI · Name — e.g. CC(=O)Oc1ccccc1C(=O)O" autocomplete="off" spellcheck="false" onkeydown="if(event.key==='Enter')analyzeTopbar()"/>
+    <button class="go" onclick="analyzeTopbar()"><i class="fa-solid fa-arrow-right"></i></button>
+  </div>
+  <div class="tb-pills">
+    <button class="tb-pill" onclick="loadMol('CC(=O)Oc1ccccc1C(=O)O')">Aspirin</button>
+    <button class="tb-pill" onclick="loadMol('CN1C=NC2=C1C(=O)N(C(=O)N2C)C')">Caffeine</button>
+    <button class="tb-pill" onclick="loadMol('CC12CCC3C(C1CCC2O)CCC4=CC(=O)CCC34C')">Testost.</button>
+    <button class="tb-pill" onclick="loadMol('c1ccc2cc3ccccc3cc2c1')">Anthracene</button>
+    <button class="tb-pill" onclick="loadMol('OC[C@H]1OC(O)[C@H](O)[C@@H](O)[C@@H]1O')">Glucose</button>
+  </div>
+  <div class="tb-status" id="api-status">
+    <div class="dot"></div><span id="status-txt">Connecting...</span>
+  </div>
+</header>
+
+<nav id="sidebar">
+  <div class="nv active" data-pg="build" onclick="showPg('build')"><i class="fa-solid fa-pen-to-square"></i><span>Build</span></div>
+  <div class="nv" data-pg="viz" onclick="showPg('viz')"><i class="fa-solid fa-cube"></i><span>3D/2D</span></div>
+  <div class="nv" data-pg="props" onclick="showPg('props')"><i class="fa-solid fa-flask"></i><span>Props</span></div>
+  <div class="nv" data-pg="fp" onclick="showPg('fp')"><i class="fa-solid fa-fingerprint"></i><span>FP</span></div>
+  <div class="nvd"></div>
+  <div class="nv" data-pg="fmt" onclick="showPg('fmt')"><i class="fa-solid fa-code-branch"></i><span>Fmts</span></div>
+  <div class="nv" data-pg="opt" onclick="showPg('opt')"><i class="fa-solid fa-bullseye"></i><span>Optim</span></div>
+  <div class="nv" data-pg="qm" onclick="showPg('qm')"><i class="fa-solid fa-atom"></i><span>QM</span></div>
+  <div class="nvd"></div>
+  <div class="nv" data-pg="db" onclick="showPg('db')"><i class="fa-solid fa-database"></i><span>DB</span></div>
+  <div class="nv" data-pg="batch" onclick="showPg('batch')"><i class="fa-solid fa-table-list"></i><span>Batch</span></div>
+  <div class="nv" data-pg="cmp" onclick="showPg('cmp')"><i class="fa-solid fa-code-compare"></i><span>Cmp</span></div>
+</nav>
+<main id="main">
+
+<section id="pg-build" class="pg active">
+  <div class="sh"><div class="sh-ic"><i class="fa-solid fa-pen-to-square"></i></div>
+    <div><h2>Structure Builder</h2><p>SMILES · InChI · Name resolution · MOL/SDF upload · PubChem CID</p></div>
+  </div>
+  <div class="mchips">
+    <span style="font-family:var(--fH);font-size:8.5px;color:var(--t2);align-self:center;letter-spacing:1px;text-transform:uppercase">Quick:</span>
+    <span class="mc d" onclick="loadMol('CC(=O)Oc1ccccc1C(=O)O')">💊 Aspirin</span>
+    <span class="mc d" onclick="loadMol('CN1C=NC2=C1C(=O)N(C(=O)N2C)C')">☕ Caffeine</span>
+    <span class="mc d" onclick="loadMol('CC12CCC3C(C1CCC2O)CCC4=CC(=O)CCC34C')">🧬 Testosterone</span>
+    <span class="mc n" onclick="loadMol('OC[C@H]1OC(O)[C@H](O)[C@@H](O)[C@@H]1O')">🍬 Glucose</span>
+    <span class="mc n" onclick="loadMol('c1ccc2cc3ccccc3cc2c1')">💎 Anthracene</span>
+    <span class="mc" onclick="loadMol('CC(=O)NC1=CC=C(C=C1)O')">Paracetamol</span>
+    <span class="mc d" onclick="loadMol('CC(C)Cc1ccc(cc1)[C@@H](C)C(=O)O')">Ibuprofen</span>
+    <span class="mc" onclick="loadMol('c1ccccc1')">Benzene</span>
+    <span class="mc" onclick="loadMol('OC(=O)[C@@H](N)Cc1ccccc1')">Phenylalanine</span>
+    <span class="mc n" onclick="loadMol('O=C(O)c1cc(O)cc(O)c1')">Phloroglucinol</span>
+    <span class="mc d" onclick="loadMol('O=C1NC(=O)c2ccccc21')">Phthalimide</span>
+    <span class="mc" onclick="loadMol('C1CCCCC1')">Cyclohexane</span>
+  </div>
+  <div class="g12">
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="card2">
+        <div class="ct"><i class="fa-solid fa-keyboard"></i> SMILES Input</div>
+        <label class="cl">SMILES String</label>
+        <textarea id="smiles-inp" class="cta" rows="3" placeholder="CC(=O)Oc1ccccc1C(=O)O" oninput="onSmilesChange(this.value)"></textarea>
+        <div class="d-flex gap-2 mt-2 flex-wrap">
+          <button class="btn-c" onclick="parseSMILES()"><i class="fa-solid fa-play"></i> Parse &amp; Analyze</button>
+          <button class="bic" onclick="clearAll()" title="Clear"><i class="fa-solid fa-trash-can"></i></button>
+          <button class="bic" onclick="copySMILES()" title="Copy SMILES"><i class="fa-solid fa-copy"></i></button>
+          <button class="bic" onclick="canonicalize()" title="Canonicalize"><i class="fa-solid fa-arrows-rotate"></i></button>
+        </div>
+        <div id="smiles-val" class="mt-2"></div>
+      </div>
+      <div class="card2">
+        <div class="ct"><i class="fa-solid fa-book-open"></i> Name to Structure</div>
+        <label class="cl">IUPAC / Common Name</label>
+        <div class="d-flex gap-2">
+          <input id="name-inp" class="ci" type="text" placeholder="aspirin / caffeine / 2-acetoxybenzoic acid" onkeydown="if(event.key==='Enter')resolveName()"/>
+          <button class="btn-c" onclick="resolveName()"><i class="fa-solid fa-magnifying-glass"></i></button>
+        </div>
+        <div id="name-res" class="mt-2"></div>
+      </div>
+      <div class="card2">
+        <div class="ct"><i class="fa-solid fa-code"></i> InChI / InChIKey Input</div>
+        <label class="cl">InChI String</label>
+        <div class="d-flex gap-2">
+          <input id="inchi-inp" class="ci" type="text" placeholder="InChI=1S/..." onkeydown="if(event.key==='Enter')parseInChI()"/>
+          <button class="btn-c" onclick="parseInChI()"><i class="fa-solid fa-play"></i></button>
+        </div>
+      </div>
+      <div class="card2">
+        <div class="ct"><i class="fa-solid fa-file-arrow-up"></i> File Upload (MOL / SDF / XYZ / PDB)</div>
+        <div class="dz" id="dz" onclick="document.getElementById('fi').click()"
+             ondrop="onFileDrop(event)" ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')">
+          <i class="fa-solid fa-cloud-arrow-up"></i>
+          <p>Drop .mol .sdf .xyz .pdb here — or click to browse</p>
+        </div>
+        <input type="file" id="fi" accept=".mol,.sdf,.xyz,.pdb" style="display:none" onchange="onFileUpload(this.files[0])"/>
+      </div>
+      <div class="card2">
+        <div class="ct"><i class="fa-solid fa-database"></i> PubChem CID Lookup</div>
+        <div class="d-flex gap-2">
+          <input id="cid-inp" class="ci" type="number" placeholder="2244 (Aspirin)" min="1"/>
+          <button class="btn-c" onclick="loadCID()"><i class="fa-solid fa-cloud-arrow-down"></i> Load</button>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="card2" style="flex:1">
+        <div class="ct" style="justify-content:space-between">
+          <span><i class="fa-solid fa-image"></i> 2D Structure Preview</span>
+          <div class="d-flex gap-1">
+            <button class="bic" onclick="dlSVG()" title="Download SVG"><i class="fa-solid fa-download"></i></button>
+            <button class="bic" onclick="showPg('viz');gen3D()" title="Open 3D"><i class="fa-solid fa-cube"></i></button>
+          </div>
+        </div>
+        <div class="m2d" id="preview-2d" style="min-height:270px">
+          <div class="mpl"><i class="fa-solid fa-hexagon-nodes"></i><p>Enter SMILES or name<br/>to visualize</p></div>
+        </div>
+      </div>
+      <div class="card2" id="quick-card" style="display:none">
+        <div class="ct"><i class="fa-solid fa-circle-info"></i> Quick Info</div>
+        <div class="pg2" id="quick-pg"></div>
+      </div>
+      <div class="card2" id="smiles-display-card" style="display:none">
+        <div class="ct"><i class="fa-solid fa-hashtag"></i> Parsed SMILES</div>
+        <div id="smiles-colored" class="sc"></div>
+        <div class="d-flex gap-3 mt-2">
+          <div id="formula-disp" style="font-family:var(--fD);font-size:13px;color:var(--cyan);font-weight:700"></div>
+          <div id="mw-disp" style="font-family:var(--fD);font-size:12px;color:var(--t1)"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="pg-viz" class="pg">
+  <div class="sh"><div class="sh-ic"><i class="fa-solid fa-cube"></i></div>
+    <div><h2>Molecular Visualization</h2><p>NGL Viewer · Ball+Stick · Spacefill · Wireframe · Surface · Export</p></div>
+  </div>
+  <div class="g21">
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="card2">
+        <div class="ct"><i class="fa-solid fa-layer-group"></i> NGL Molecular Viewer</div>
+        <div id="ngl-container" style="width:100%;height:320px;border-radius:8px;background:#070d18;border:1px solid var(--b0);overflow:hidden">
+          <div class="mpl"><i class="fa-solid fa-layers"></i><p>Generate 3D above to view here</p></div>
+        </div>
+        <div class="vcr">
+          <span class="vcl">Repr:</span>
+          <div class="vbg">
+            <button class="vb active" onclick="setNGL('ball+stick',this)">Ball+Stick</button>
+            <button class="vb" onclick="setNGL('spacefill',this)">Spacefill</button>
+            <button class="vb" onclick="setNGL('licorice',this)">Licorice</button>
+            <button class="vb" onclick="setNGL('surface',this)">Surface</button>
+            <button class="vb" onclick="setNGL('cartoon',this)">Cartoon</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="card2">
+        <div class="ct"><i class="fa-solid fa-image"></i> 2D Depiction</div>
+        <div id="viz-2d" class="m2d" style="min-height:200px"></div>
+        <div class="d-flex gap-2 mt-2 flex-wrap">
+          <button class="btn-c" onclick="render2DHD()"><i class="fa-solid fa-wand-magic-sparkles"></i> Hi-Def</button>
+          <button class="btn-c btn-a" onclick="dlMolblock()"><i class="fa-solid fa-download"></i> MOL</button>
+          <button class="btn-c" onclick="dlPDB()"><i class="fa-solid fa-download"></i> PDB</button>
+          <button class="btn-c btn-g" onclick="dlXYZ()"><i class="fa-solid fa-download"></i> XYZ</button>
+        </div>
+      </div>
+      <div class="card2">
+        <div class="ct"><i class="fa-solid fa-circle-nodes"></i> Atom Distribution</div>
+        <canvas id="atom-pie" height="170"></canvas>
+      </div>
+      <div class="card2">
+        <div class="ct"><i class="fa-solid fa-table"></i> 3D Coordinates</div>
+        <div style="max-height:180px;overflow-y:auto">
+          <table class="ct2"><thead><tr><th>#</th><th>Sym</th><th>X (Å)</th><th>Y (Å)</th><th>Z (Å)</th></tr></thead>
+          <tbody id="coords-tb"></tbody></table>
+        </div>
+      </div>
+      <div class="card2">
+        <div class="ct"><i class="fa-solid fa-gears"></i> 3D Generation Settings</div>
+        <label class="cl">Method</label>
+        <select id="gen3d-method" class="cs mb-2">
+          <option value="etkdgv3">ETKDGv3 (Recommended)</option>
+          <option value="etkdg">ETKDGv2</option>
+          <option value="mmff">MMFF94 Optimized</option>
+          <option value="uff">UFF Optimized</option>
+        </select>
+        <button class="btn-c" style="width:100%" onclick="gen3D()"><i class="fa-solid fa-arrows-to-dot"></i> Generate 3D Coordinates</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="pg-props" class="pg">
+  <div class="sh"><div class="sh-ic"><i class="fa-solid fa-flask"></i></div>
+    <div><h2>Molecular Properties</h2><p>RDKit descriptors · Lipinski/Veber/Egan/Ghose · QED · ADMET · PAINS/BRENK/NIH alerts · Stereo · Scaffold</p></div>
+  </div>
+  <div class="d-flex gap-2 mb-3 flex-wrap align-items-center">
+    <button class="btn-c" onclick="calcProps()"><i class="fa-solid fa-calculator"></i> Calculate All Properties</button>
+    <button class="btn-c btn-g" onclick="exportCSV()"><i class="fa-solid fa-file-csv"></i> Export CSV</button>
+    <button class="btn-c btn-a" onclick="exportJSON()"><i class="fa-solid fa-file-code"></i> Export JSON</button>
+  </div>
+  <div class="itabs">
+    <div class="itab active" onclick="switchPropTab('overview',this)">Overview</div>
+    <div class="itab" onclick="switchPropTab('druglike',this)">Drug-likeness</div>
+    <div class="itab" onclick="switchPropTab('descriptors',this)">All Descriptors</div>
+    <div class="itab" onclick="switchPropTab('alerts',this)">Structural Alerts</div>
+    <div class="itab" onclick="switchPropTab('stereo',this)">Stereochemistry</div>
+    <div class="itab" onclick="switchPropTab('scaffold',this)">Scaffold &amp; Frags</div>
+  </div>
+  <div id="pt-overview">
+    <div class="g2 mb-3">
+      <div class="card2">
+        <div class="ct"><i class="fa-solid fa-chart-line"></i> Property Radar Chart</div>
+        <canvas id="radar-chart" height="260"></canvas>
+      </div>
+      <div class="card2">
+        <div class="ct"><i class="fa-solid fa-gauge-high"></i> QED Drug-likeness Score</div>
+        <div style="text-align:center;padding:16px 0">
+          <div style="font-family:var(--fH);font-size:9.5px;letter-spacing:2px;color:var(--t2);margin-bottom:5px">QUANTITATIVE ESTIMATE OF DRUG-LIKENESS</div>
+          <div id="qed-val" style="font-family:var(--fH);font-size:52px;font-weight:900;line-height:1" class="glow-c">--</div>
+          <canvas id="qed-bar" height="22" style="width:100%;margin-top:10px"></canvas>
+        </div>
+        <div class="pg2 mt-2" id="key-metrics"></div>
+      </div>
+    </div>
+    <div class="card2"><div class="ct"><i class="fa-solid fa-table-cells"></i> Key Descriptors</div>
+    <div class="pg2" id="overview-grid"></div></div>
+  </div>
+  <div id="pt-druglike" style="display:none">
+    <div class="g2">
+      <div class="card2">
+        <div class="ct"><i class="fa-solid fa-pills"></i> Drug-likeness Filters</div>
+        <div id="drug-filters"><div class="mpl" style="height:130px"><i class="fa-solid fa-calculator"></i><p>Calculate properties first</p></div></div>
+      </div>
+      <div class="card2">
+        <div class="ct"><i class="fa-solid fa-chart-bar"></i> Properties vs Limits</div>
+        <canvas id="druglike-bar" height="260"></canvas>
+      </div>
+    </div>
+  </div>
+  <div id="pt-descriptors" style="display:none">
+    <div class="card2">
+      <div class="ct" style="justify-content:space-between">
+        <span><i class="fa-solid fa-list-check"></i> Full Descriptor Set (RDKit)</span>
+        <input type="text" class="ci" style="width:190px;padding:5px 10px" placeholder="Filter descriptors..." oninput="filterDesc(this.value)"/>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="ct2" id="desc-table"><thead><tr><th>Descriptor</th><th>Value</th><th>Category</th></tr></thead><tbody id="desc-tb"></tbody></table>
+      </div>
+    </div>
+  </div>
+  <div id="pt-alerts" style="display:none">
+    <div class="g3">
+      <div class="card2"><div class="ct"><i class="fa-solid fa-triangle-exclamation" style="color:var(--amber)"></i> PAINS Alerts</div><div id="pains-res"><div class="mpl" style="height:100px"><p>Run calculation first</p></div></div></div>
+      <div class="card2"><div class="ct"><i class="fa-solid fa-ban" style="color:var(--magenta)"></i> BRENK Alerts</div><div id="brenk-res"><div class="mpl" style="height:100px"><p>Run calculation first</p></div></div></div>
+      <div class="card2"><div class="ct"><i class="fa-solid fa-microscope" style="color:var(--cyan)"></i> NIH Alerts</div><div id="nih-res"><div class="mpl" style="height:100px"><p>Run calculation first</p></div></div></div>
+    </div>
+  </div>
+  <div id="pt-stereo" style="display:none">
+    <div class="g2">
+      <div class="card2"><div class="ct"><i class="fa-solid fa-arrows-spin"></i> Chiral Centers</div><div id="stereo-res"><div class="mpl" style="height:100px"><p>Run calculation first</p></div></div></div>
+      <div class="card2"><div class="ct"><i class="fa-solid fa-equals"></i> Double Bond Stereo</div><div id="dblbond-res"><div class="mpl" style="height:100px"><p>Run calculation first</p></div></div></div>
+    </div>
+  </div>
+  <div id="pt-scaffold" style="display:none">
+    <div class="g2 mb-3">
+      <div class="card2"><div class="ct"><i class="fa-solid fa-shapes"></i> Murcko Scaffold</div><div id="murcko-svg" class="m2d" style="min-height:180px"></div><div id="murcko-smi" class="cb mt-2"></div></div>
+      <div class="card2"><div class="ct"><i class="fa-solid fa-puzzle-piece"></i> Generic Scaffold</div><div id="generic-svg" class="m2d" style="min-height:180px"></div><div id="generic-smi" class="cb mt-2"></div></div>
+    </div>
+    <div class="card2"><div class="ct"><i class="fa-solid fa-scissors"></i> BRICS / RECAP Fragments</div><div id="frags-res"><div class="mpl" style="height:70px"><p>Run scaffold analysis</p></div></div></div>
+  </div>
+</section>
+
+<section id="pg-fp" class="pg">
+  <div class="sh"><div class="sh-ic"><i class="fa-solid fa-fingerprint"></i></div>
+    <div><h2>Fingerprints &amp; Similarity</h2><p>20+ types: ECFP/FCFP/MACCS/RDKit/AtomPair/Torsion/Klekota-Roth/PubChem/E-State/MQN/MAP4 · Tanimoto · Matrix · Virtual Screening</p></div>
+  </div>
+  <div class="itabs">
+    <div class="itab active" onclick="switchFPTab('gen',this)">Generate FPs</div>
+    <div class="itab" onclick="switchFPTab('sim',this)">Pairwise Similarity</div>
+    <div class="itab" onclick="switchFPTab('matrix',this)">Similarity Matrix</div>
+    <div class="itab" onclick="switchFPTab('vs',this)">Virtual Screening</div>
+  </div>
+  <div id="fp-gen">
+    <div class="d-flex gap-2 mb-3 flex-wrap align-items-center">
+      <button class="btn-c" onclick="genFP()"><i class="fa-solid fa-fingerprint"></i> Generate All Fingerprints</button>
+      <select class="cs" id="fp-sel" style="width:220px">
+        <option value="ecfp4">ECFP4 (Morgan r=2, 2048-bit)</option>
+        <option value="ecfp6">ECFP6 (Morgan r=3, 2048-bit)</option>
+        <option value="fcfp4">FCFP4 (Feature-class r=2)</option>
+        <option value="maccs">MACCS Keys (166-bit)</option>
+        <option value="rdkit">RDKit Path Fingerprint</option>
+        <option value="atompair">Atom Pair Fingerprint</option>
+        <option value="torsion">Topological Torsion</option>
+        <option value="klekota_roth">Klekota-Roth (4860-bit)</option>
+        <option value="pubchem">PubChem (881-bit)</option>
+        <option value="estate">E-State Fingerprint</option>
+        <option value="mqn">MQN (42-bit)</option>
+        <option value="map4">MAP4 (Minhash AP4)</option>
+      </select>
+    </div>
+    <div class="g2">
+      <div id="fp-list" style="display:flex;flex-direction:column;gap:6px">
+        <div class="mpl" style="height:120px"><i class="fa-solid fa-fingerprint"></i><p>Click Generate above</p></div>
+      </div>
+      <div class="card2">
+        <div class="ct"><i class="fa-solid fa-braille"></i> Bit Pattern Visualization</div>
+        <label class="cl">Fingerprint Type</label>
+        <select id="fp-bit-sel" class="cs mb-2" onchange="showFPBits(this.value)"><option value="">-- select FP --</option></select>
+        <div id="fp-bits-display" class="fpbits" style="height:110px;overflow:hidden"></div>
+        <div id="fp-bits-info" style="font-family:var(--fD);font-size:9px;color:var(--t2);margin-top:5px"></div>
+        <canvas id="fp-bar-chart" height="120" class="mt-3"></canvas>
+      </div>
+    </div>
+  </div>
+  <div id="fp-sim" style="display:none">
+    <div class="card2 mb-3">
+      <div class="ct"><i class="fa-solid fa-not-equal"></i> Molecular Similarity</div>
+      <div class="g2">
+        <div>
+          <label class="cl">Molecule 1 (SMILES)</label>
+          <input id="sim1" class="ci mb-2" type="text" placeholder="CC(=O)Oc1ccccc1C(=O)O"/>
+          <label class="cl">Molecule 2 (SMILES)</label>
+          <input id="sim2" class="ci mb-2" type="text" placeholder="CC(=O)NC1=CC=C(C=C1)O"/>
+        </div>
+        <div>
+          <label class="cl">Fingerprint Type</label>
+          <select id="sim-fp" class="cs mb-2"><option value="ecfp4">ECFP4</option><option value="ecfp6">ECFP6</option><option value="maccs">MACCS</option><option value="rdkit">RDKit</option></select>
+          <button class="btn-c" style="width:100%" onclick="calcSim()"><i class="fa-solid fa-equals"></i> Calculate Similarity</button>
+        </div>
+      </div>
+      <div id="sim-res" class="mt-3"></div>
+    </div>
+    <div class="g2">
+      <div class="card2" id="sim-mol1-card" style="display:none"><div class="ct">Molecule 1</div><div id="sim-2d-1" class="m2d" style="min-height:160px"></div></div>
+      <div class="card2" id="sim-mol2-card" style="display:none"><div class="ct">Molecule 2</div><div id="sim-2d-2" class="m2d" style="min-height:160px"></div></div>
+    </div>
+  </div>
+  <div id="fp-matrix" style="display:none">
+    <div class="card2 mb-3">
+      <div class="ct"><i class="fa-solid fa-table-cells"></i> Pairwise Similarity Matrix</div>
+      <label class="cl">SMILES List (one per line)</label>
+      <textarea id="matrix-smiles" class="cta" rows="6" placeholder="CC(=O)Oc1ccccc1C(=O)O&#10;CN1C=NC2=C1C(=O)N(C(=O)N2C)C&#10;CC(C)Cc1ccc(cc1)[C@@H](C)C(=O)O&#10;c1ccccc1&#10;OC[C@H]1OC(O)[C@H](O)[C@@H](O)[C@@H]1O"></textarea>
+      <div class="d-flex gap-2 mt-2">
+        <select id="matrix-fp" class="cs" style="width:160px"><option value="ecfp4">ECFP4</option><option value="maccs">MACCS</option><option value="rdkit">RDKit</option></select>
+        <button class="btn-c" onclick="calcMatrix()"><i class="fa-solid fa-table-cells"></i> Compute Matrix</button>
+      </div>
+    </div>
+    <div class="card2">
+      <div class="ct"><i class="fa-solid fa-grip"></i> Tanimoto Heatmap</div>
+      <canvas id="matrix-canvas" style="width:100%;max-width:600px;height:auto;display:block;margin:0 auto"></canvas>
+    </div>
+  </div>
+  <div id="fp-vs" style="display:none">
+    <div class="card2 mb-3">
+      <div class="ct"><i class="fa-solid fa-magnifying-glass-chart"></i> Virtual Screening</div>
+      <div class="g2">
+        <div>
+          <label class="cl">Query Molecule (SMILES)</label>
+          <input id="vs-query" class="ci mb-2" type="text" placeholder="CC(=O)Oc1ccccc1C(=O)O"/>
+          <label class="cl">Similarity Threshold</label>
+          <div class="d-flex align-items-center gap-2 mb-2">
+            <input type="range" id="vs-thresh" min="0" max="1" step="0.05" value="0.3" oninput="document.getElementById('vs-tv').textContent=this.value"/>
+            <span id="vs-tv" style="font-family:var(--fD);font-size:12px;color:var(--cyan);min-width:30px">0.3</span>
+          </div>
+        </div>
+        <div>
+          <label class="cl">Library (SMILES, one per line)</label>
+          <textarea id="vs-lib" class="cta" rows="5" placeholder="Paste SMILES library here (one per line)..."></textarea>
+        </div>
+      </div>
+      <button class="btn-c mt-2" onclick="runVS()"><i class="fa-solid fa-microscope"></i> Run Virtual Screening</button>
+    </div>
+    <div class="card2" id="vs-results-card" style="display:none">
+      <div class="ct"><i class="fa-solid fa-list-ol"></i> Screening Hits</div>
+      <div id="vs-results"></div>
+    </div>
+  </div>
+</section>
+
+<section id="pg-fmt" class="pg">
+  <div class="sh"><div class="sh-ic"><i class="fa-solid fa-code-branch"></i></div>
+    <div><h2>Format Converter</h2><p>SMILES · InChI · MOL V2000/V3000 · SDF · XYZ · PDB · CML · Gaussian · NWChem · ORCA inputs</p></div>
+  </div>
+  <div class="d-flex gap-2 mb-3 flex-wrap">
+    <button class="btn-c" onclick="generateAllFormats()"><i class="fa-solid fa-arrows-turn-right"></i> Generate All Formats</button>
+    <button class="btn-c btn-g" onclick="dlAllFormats()"><i class="fa-solid fa-download"></i> Download ZIP</button>
+  </div>
+  <div class="g2" id="format-grid">
+    <div class="mpl" style="height:100px;grid-column:1/-1"><i class="fa-solid fa-file-code"></i><p>Click Generate All Formats</p></div>
+  </div>
+</section>
+
+<section id="pg-opt" class="pg">
+  <div class="sh"><div class="sh-ic"><i class="fa-solid fa-bullseye"></i></div>
+    <div><h2>Geometry Optimization (ASE)</h2><p>BFGS · L-BFGS · GPMin · FIRE · EMT/LJ calculators · Energy trajectory · Bond lengths &amp; angles · NVT MD</p></div>
+  </div>
+  <div class="itabs">
+    <div class="itab active" onclick="switchOptTab('geoopt',this)">Geo. Optimization</div>
+    <div class="itab" onclick="switchOptTab('sp',this)">Single Point</div>
+    <div class="itab" onclick="switchOptTab('vib',this)">Vibrations</div>
+    <div class="itab" onclick="switchOptTab('md',this)">Molecular Dynamics</div>
+  </div>
+  <div id="ot-geoopt">
+    <div class="g2 mb-3">
+      <div class="card2">
+        <div class="ct"><i class="fa-solid fa-sliders"></i> Optimization Settings</div>
+        <label class="cl">Optimizer</label>
+        <select id="opt-method" class="cs mb-2"><option value="bfgs">BFGS (quasi-Newton)</option><option value="lbfgs">L-BFGS (limited memory)</option><option value="gpmin">GPMin (Gaussian Process)</option><option value="fire">FIRE (MD-based)</option></select>
+        <label class="cl">Force Field (Calculator)</label>
+        <select id="opt-calc" class="cs mb-2"><option value="emt">EMT (Effective Medium Theory)</option><option value="lj">Lennard-Jones</option></select>
+        <label class="cl">Max Force (eV/Ang)</label>
+        <input id="opt-fmax" class="ci mb-2" type="number" value="0.05" step="0.01" min="0.001"/>
+        <label class="cl">Max Steps</label>
+        <input id="opt-steps" class="ci mb-3" type="number" value="500" step="50" min="10"/>
+        <button class="btn-c" style="width:100%" onclick="runOpt()"><i class="fa-solid fa-play"></i> Run Optimization</button>
+      </div>
+      <div class="card2" id="opt-results-card">
+        <div class="ct"><i class="fa-solid fa-chart-line"></i> Energy Trajectory</div>
+        <canvas id="energy-chart" height="240"></canvas>
+        <div class="pg2 mt-3" id="opt-props"></div>
+      </div>
+    </div>
+    <div class="g2">
+      <div class="card2"><div class="ct"><i class="fa-solid fa-ruler"></i> Bond Lengths</div>
+        <div style="max-height:200px;overflow-y:auto"><table class="ct2" id="bond-table"><thead><tr><th>Atom 1</th><th>Atom 2</th><th>Length (Ang)</th></tr></thead><tbody id="bond-tb"></tbody></table></div>
+      </div>
+      <div class="card2"><div class="ct"><i class="fa-solid fa-angle-left"></i> Bond Angles</div>
+        <div style="max-height:200px;overflow-y:auto"><table class="ct2" id="angle-table"><thead><tr><th>Atom 1</th><th>Center</th><th>Atom 3</th><th>Angle (deg)</th></tr></thead><tbody id="angle-tb"></tbody></table></div>
+      </div>
+    </div>
+  </div>
+  <div id="ot-sp" style="display:none">
+    <div class="g2">
+      <div class="card2"><div class="ct"><i class="fa-solid fa-bolt"></i> Single Point Energy</div>
+        <label class="cl">Calculator</label>
+        <select id="sp-calc" class="cs mb-3"><option value="emt">EMT</option><option value="lj">Lennard-Jones</option></select>
+        <button class="btn-c" style="width:100%" onclick="runSP()"><i class="fa-solid fa-bolt"></i> Calculate</button>
+      </div>
+      <div class="card2" id="sp-results"><div class="ct"><i class="fa-solid fa-info-circle"></i> Results</div><div class="mpl" style="height:100px"><p>Run calculation first</p></div></div>
+    </div>
+  </div>
+  <div id="ot-vib" style="display:none">
+    <div class="g2">
+      <div class="card2"><div class="ct"><i class="fa-solid fa-wave-square"></i> Vibrational Analysis</div>
+        <label class="cl">Calculator</label>
+        <select id="vib-calc" class="cs mb-3"><option value="emt">EMT</option></select>
+        <button class="btn-c" style="width:100%" onclick="runVib()"><i class="fa-solid fa-play"></i> Calculate Frequencies</button>
+      </div>
+      <div class="card2"><div class="ct"><i class="fa-solid fa-chart-line"></i> IR Spectrum (Simulated)</div>
+        <canvas id="vib-chart" height="200"></canvas>
+        <div class="pg2 mt-2" id="vib-info"></div>
+      </div>
+    </div>
+  </div>
+  <div id="ot-md" style="display:none">
+    <div class="g2 mb-3">
+      <div class="card2"><div class="ct"><i class="fa-solid fa-temperature-three-quarters"></i> NVT-MD Settings</div>
+        <label class="cl">Temperature (K)</label><input id="md-temp" class="ci mb-2" type="number" value="300" min="10" max="2000"/>
+        <label class="cl">Timestep (fs)</label><input id="md-dt" class="ci mb-2" type="number" value="1.0" step="0.1"/>
+        <label class="cl">Steps</label><input id="md-steps" class="ci mb-3" type="number" value="200" step="50"/>
+        <button class="btn-c" style="width:100%" onclick="runMD()"><i class="fa-solid fa-film"></i> Run Simulation</button>
+      </div>
+      <div class="card2"><div class="ct"><i class="fa-solid fa-chart-area"></i> Temperature &amp; Energy vs Time</div><canvas id="md-chart" height="220"></canvas></div>
+    </div>
+    <div class="card2" id="md-stats"><div class="ct"><i class="fa-solid fa-table"></i> Statistics</div><div class="pg2" id="md-props"></div></div>
+  </div>
+</section>
+
+<section id="pg-qm" class="pg">
+  <div class="sh"><div class="sh-ic"><i class="fa-solid fa-atom"></i></div>
+    <div><h2>Quantum Chemistry (PySCF)</h2><p>HF · B3LYP/PBE0/M06-2X · MP2 · TDDFT · MO analysis · Mulliken/Lowdin · UV-Vis spectrum</p></div>
+  </div>
+  <div class="itabs">
+    <div class="itab active" onclick="switchQMTab('hfdft',this)">HF / DFT</div>
+    <div class="itab" onclick="switchQMTab('mo',this)">Molecular Orbitals</div>
+    <div class="itab" onclick="switchQMTab('tddft',this)">TDDFT / UV-Vis</div>
+    <div class="itab" onclick="switchQMTab('pop',this)">Population Analysis</div>
+    <div class="itab" onclick="switchQMTab('mp2',this)">MP2</div>
+  </div>
+  <div id="qm-hfdft">
+    <div class="g2 mb-3">
+      <div class="card2">
+        <div class="ct"><i class="fa-solid fa-sliders"></i> Calculation Settings</div>
+        <label class="cl">Method</label>
+        <select id="qm-method" class="cs mb-2"><option value="hf">Hartree-Fock (HF)</option><option value="b3lyp">B3LYP DFT</option><option value="pbe0">PBE0 DFT</option><option value="m06-2x">M06-2X</option><option value="wb97x-d">wB97X-D</option></select>
+        <label class="cl">Basis Set</label>
+        <select id="qm-basis" class="cs mb-2"><option value="sto-3g">STO-3G (minimal, fast)</option><option value="3-21g">3-21G</option><option value="6-31g*">6-31G* (recommended)</option><option value="6-31g**">6-31G**</option><option value="6-311g**">6-311G**</option><option value="cc-pvdz">cc-pVDZ</option><option value="def2-tzvp">def2-TZVP</option></select>
+        <label class="cl">Charge</label>
+        <input id="qm-charge" class="ci mb-2" type="number" value="0"/>
+        <label class="cl">Spin (2S)</label>
+        <input id="qm-spin" class="ci mb-3" type="number" value="0" min="0"/>
+        <div id="qm-warn" class="al wrn mb-2" style="display:none"><i class="fa-solid fa-clock"></i><span>Large basis sets may take minutes for DFT.</span></div>
+        <button class="btn-c btn-v" style="width:100%" onclick="runQM()"><i class="fa-solid fa-play"></i> Run Calculation</button>
+      </div>
+      <div class="card2" id="qm-results">
+        <div class="ct"><i class="fa-solid fa-table"></i> SCF Results</div>
+        <div class="mpl" style="height:130px"><i class="fa-solid fa-atom"></i><p>Run calculation first</p></div>
+      </div>
+    </div>
+    <div class="card2" id="qm-charges-card" style="display:none">
+      <div class="ct"><i class="fa-solid fa-circle-half-stroke"></i> Mulliken Atomic Charges</div>
+      <canvas id="charges-chart" height="160"></canvas>
+    </div>
+  </div>
+  <div id="qm-mo" style="display:none">
+    <div class="g2 mb-3">
+      <div class="card2">
+        <div class="ct"><i class="fa-solid fa-sliders"></i> MO Settings</div>
+        <label class="cl">Method</label>
+        <select id="mo-method" class="cs mb-2"><option value="hf">HF</option><option value="b3lyp">B3LYP</option><option value="pbe0">PBE0</option></select>
+        <label class="cl">Basis</label>
+        <select id="mo-basis" class="cs mb-3"><option value="sto-3g">STO-3G</option><option value="6-31g*">6-31G*</option><option value="cc-pvdz">cc-pVDZ</option></select>
+        <button class="btn-c btn-v" style="width:100%" onclick="runMO()"><i class="fa-solid fa-play"></i> Analyze Orbitals</button>
+      </div>
+      <div class="card2" id="mo-summary"><div class="ct"><i class="fa-solid fa-info-circle"></i> HOMO/LUMO</div><div class="mpl" style="height:100px"><p>Run MO analysis first</p></div></div>
+    </div>
+    <div class="g2">
+      <div class="card2"><div class="ct"><i class="fa-solid fa-stairs"></i> MO Energy Level Diagram</div><canvas id="mo-diagram" height="300"></canvas></div>
+      <div class="card2"><div class="ct"><i class="fa-solid fa-table"></i> MO Table</div>
+        <div style="max-height:280px;overflow-y:auto"><table class="ct2" id="mo-table"><thead><tr><th>#</th><th>Label</th><th>Energy (eV)</th><th>Occ.</th></tr></thead><tbody id="mo-tb"></tbody></table></div>
+      </div>
+    </div>
+  </div>
+  <div id="qm-tddft" style="display:none">
+    <div class="g2 mb-3">
+      <div class="card2">
+        <div class="ct"><i class="fa-solid fa-sun"></i> TDDFT Settings</div>
+        <label class="cl">Functional</label>
+        <select id="td-func" class="cs mb-2"><option value="b3lyp">B3LYP</option><option value="pbe0">PBE0</option></select>
+        <label class="cl">Basis</label>
+        <select id="td-basis" class="cs mb-2"><option value="6-31g*">6-31G*</option><option value="sto-3g">STO-3G</option></select>
+        <label class="cl">Number of States</label>
+        <input id="td-states" class="ci mb-3" type="number" value="10" min="1" max="30"/>
+        <button class="btn-c btn-v" style="width:100%" onclick="runTDDFT()"><i class="fa-solid fa-play"></i> Run TDDFT</button>
+      </div>
+      <div class="card2">
+        <div class="ct"><i class="fa-solid fa-table"></i> Excitation Energies</div>
+        <div style="max-height:240px;overflow-y:auto"><table class="ct2" id="excit-table"><thead><tr><th>State</th><th>Wavelength (nm)</th><th>Energy (eV)</th><th>Osc. Strength</th></tr></thead><tbody id="excit-tb"></tbody></table></div>
+      </div>
+    </div>
+    <div class="card2"><div class="ct"><i class="fa-solid fa-chart-area"></i> Simulated UV-Vis Spectrum</div><canvas id="uvvis-chart" height="220"></canvas></div>
+  </div>
+  <div id="qm-pop" style="display:none">
+    <div class="g2 mb-3">
+      <div class="card2">
+        <div class="ct"><i class="fa-solid fa-sliders"></i> Population Settings</div>
+        <label class="cl">Method</label>
+        <select id="pop-method" class="cs mb-2"><option value="b3lyp">B3LYP</option><option value="hf">HF</option></select>
+        <label class="cl">Basis</label>
+        <select id="pop-basis" class="cs mb-3"><option value="sto-3g">STO-3G</option><option value="6-31g*">6-31G*</option></select>
+        <button class="btn-c btn-v" style="width:100%" onclick="runPop()"><i class="fa-solid fa-play"></i> Run Population Analysis</button>
+      </div>
+      <div class="card2" id="pop-dipole"><div class="ct"><i class="fa-solid fa-magnet"></i> Dipole Moment</div><div class="mpl" style="height:100px"><p>Run analysis first</p></div></div>
+    </div>
+    <div class="card2"><div class="ct"><i class="fa-solid fa-chart-bar"></i> Atomic Charges (Mulliken &amp; Lowdin)</div><canvas id="pop-chart" height="180"></canvas></div>
+  </div>
+  <div id="qm-mp2" style="display:none">
+    <div class="g2">
+      <div class="card2">
+        <div class="ct"><i class="fa-solid fa-sliders"></i> MP2 Settings</div>
+        <label class="cl">Basis Set</label>
+        <select id="mp2-basis" class="cs mb-3"><option value="6-31g*">6-31G*</option><option value="sto-3g">STO-3G</option><option value="cc-pvdz">cc-pVDZ</option></select>
+        <button class="btn-c btn-v" style="width:100%" onclick="runMP2()"><i class="fa-solid fa-play"></i> Run MP2</button>
+      </div>
+      <div class="card2" id="mp2-results"><div class="ct"><i class="fa-solid fa-table"></i> MP2 Results</div><div class="mpl" style="height:100px"><p>Run MP2 first</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="pg-db" class="pg">
+  <div class="sh"><div class="sh-ic"><i class="fa-solid fa-database"></i></div>
+    <div><h2>Database Search</h2><p>PubChem · ChEMBL · UniChem · OPSIN IUPAC resolver · Bioactivity data · Cross-references</p></div>
+  </div>
+  <div class="itabs">
+    <div class="itab active" onclick="switchDBTab('pubchem',this)">PubChem</div>
+    <div class="itab" onclick="switchDBTab('chembl',this)">ChEMBL</div>
+    <div class="itab" onclick="switchDBTab('unichem',this)">UniChem</div>
+    <div class="itab" onclick="switchDBTab('opsin',this)">OPSIN</div>
+    <div class="itab" onclick="switchDBTab('bioact',this)">Bioactivity</div>
+  </div>
+  <div id="db-pubchem">
+    <div class="card2 mb-3">
+      <div class="ct"><i class="fa-solid fa-search"></i> PubChem Search</div>
+      <div class="d-flex gap-2">
+        <select id="pc-type" class="cs" style="width:150px"><option value="name">Name</option><option value="cid">CID</option><option value="smiles">SMILES</option><option value="inchikey">InChIKey</option></select>
+        <input id="pc-query" class="ci" type="text" placeholder="aspirin / 2244 / CC(=O)Oc1ccccc1C(=O)O" onkeydown="if(event.key==='Enter')searchPubChem()"/>
+        <button class="btn-c" onclick="searchPubChem()"><i class="fa-solid fa-magnifying-glass"></i></button>
+      </div>
+    </div>
+    <div id="pc-results" class="g2"></div>
+  </div>
+  <div id="db-chembl" style="display:none">
+    <div class="card2 mb-3">
+      <div class="ct"><i class="fa-solid fa-database"></i> ChEMBL Search</div>
+      <div class="d-flex gap-2">
+        <input id="chembl-query" class="ci" type="text" placeholder="aspirin / ibuprofen / CHEMBL25" onkeydown="if(event.key==='Enter')searchChEMBL()"/>
+        <button class="btn-c" onclick="searchChEMBL()"><i class="fa-solid fa-magnifying-glass"></i></button>
+      </div>
+    </div>
+    <div id="chembl-results" class="g2"></div>
+  </div>
+  <div id="db-unichem" style="display:none">
+    <div class="card2 mb-3">
+      <div class="ct"><i class="fa-solid fa-link"></i> UniChem Cross-References</div>
+      <label class="cl">InChIKey</label>
+      <div class="d-flex gap-2">
+        <input id="uc-inchikey" class="ci" type="text" placeholder="BSYNRYMUTXBXSQ-UHFFFAOYSA-N"/>
+        <button class="btn-c" onclick="searchUniChem()"><i class="fa-solid fa-magnifying-glass"></i></button>
+      </div>
+    </div>
+    <div id="unichem-results"></div>
+  </div>
+  <div id="db-opsin" style="display:none">
+    <div class="card2 mb-3">
+      <div class="ct"><i class="fa-solid fa-language"></i> OPSIN — IUPAC Name to SMILES</div>
+      <label class="cl">IUPAC Name</label>
+      <div class="d-flex gap-2">
+        <input id="opsin-name" class="ci" type="text" placeholder="2-acetoxybenzoic acid" onkeydown="if(event.key==='Enter')resolveOPSIN()"/>
+        <button class="btn-c" onclick="resolveOPSIN()"><i class="fa-solid fa-arrow-right-arrow-left"></i> Convert</button>
+      </div>
+    </div>
+    <div id="opsin-results"></div>
+  </div>
+  <div id="db-bioact" style="display:none">
+    <div class="card2 mb-3">
+      <div class="ct"><i class="fa-solid fa-microscope"></i> ChEMBL Bioactivity Data</div>
+      <label class="cl">ChEMBL ID</label>
+      <div class="d-flex gap-2">
+        <input id="bioact-id" class="ci" type="text" placeholder="CHEMBL25"/>
+        <button class="btn-c" onclick="getBioactivity()"><i class="fa-solid fa-vial"></i> Fetch Data</button>
+      </div>
+    </div>
+    <div id="bioact-results"></div>
+  </div>
+</section>
+
+<section id="pg-batch" class="pg">
+  <div class="sh"><div class="sh-ic"><i class="fa-solid fa-table-list"></i></div>
+    <div><h2>Batch Analysis</h2><p>Calculate properties for up to 100 molecules · Export CSV/JSON · MW, LogP, TPSA, HBD, HBA, QED, Lipinski</p></div>
+  </div>
+  <div class="card2 mb-3">
+    <div class="ct"><i class="fa-solid fa-list"></i> Batch SMILES Input</div>
+    <label class="cl">SMILES (one per line, max 100)</label>
+    <textarea id="batch-inp" class="cta" rows="8" placeholder="CC(=O)Oc1ccccc1C(=O)O&#10;CN1C=NC2=C1C(=O)N(C(=O)N2C)C&#10;CC(C)Cc1ccc(cc1)[C@@H](C)C(=O)O&#10;OC[C@H]1OC(O)[C@H](O)[C@@H](O)[C@@H]1O&#10;c1ccc2cc3ccccc3cc2c1"></textarea>
+    <div class="d-flex gap-2 mt-2 flex-wrap">
+      <button class="btn-c" onclick="runBatch()"><i class="fa-solid fa-play"></i> Run Batch Analysis</button>
+      <button class="btn-c btn-g" onclick="exportBatchCSV()"><i class="fa-solid fa-file-csv"></i> Export CSV</button>
+      <button class="btn-c btn-a" onclick="exportBatchJSON()"><i class="fa-solid fa-file-code"></i> Export JSON</button>
+      <button class="btn-c btn-m" onclick="clearBatch()"><i class="fa-solid fa-trash-can"></i> Clear</button>
+    </div>
+  </div>
+  <div id="batch-prog-wrap" style="display:none" class="mb-3">
+    <div style="font-family:var(--fH);font-size:9px;letter-spacing:1.5px;color:var(--cyan);margin-bottom:6px">PROCESSING <span id="batch-cnt">0</span> MOLECULES</div>
+    <div class="cpr"><div class="f" id="batch-pb" style="width:0%"></div></div>
+  </div>
+  <div class="card2" id="batch-res-card" style="display:none">
+    <div class="ct" style="justify-content:space-between">
+      <span><i class="fa-solid fa-table"></i> Results</span>
+      <span id="batch-summ" style="font-family:var(--fD);font-size:10px;color:var(--t2)"></span>
+    </div>
+    <div style="overflow-x:auto">
+      <table class="ct2" id="batch-table">
+        <thead><tr><th>#</th><th>SMILES</th><th>Formula</th><th>MW</th><th>LogP</th><th>TPSA</th><th>HBD</th><th>HBA</th><th>RotB</th><th>QED</th><th>Lipinski</th></tr></thead>
+        <tbody id="batch-tb"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="pg-cmp" class="pg">
+  <div class="sh"><div class="sh-ic"><i class="fa-solid fa-code-compare"></i></div>
+    <div><h2>Molecule Comparison</h2><p>Side-by-side structure · Property delta · Tanimoto similarity · Scaffold comparison · Delta chart</p></div>
+  </div>
+  <div class="card2 mb-3">
+    <div class="ct"><i class="fa-solid fa-input-text"></i> Input Molecules</div>
+    <div class="g2">
+      <div><label class="cl">Molecule A (SMILES)</label><input id="cmp1" class="ci" type="text" placeholder="CC(=O)Oc1ccccc1C(=O)O (Aspirin)"/></div>
+      <div><label class="cl">Molecule B (SMILES)</label><input id="cmp2" class="ci" type="text" placeholder="CC(=O)NC1=CC=C(C=C1)O (Paracetamol)"/></div>
+    </div>
+    <button class="btn-c mt-3" onclick="runCompare()"><i class="fa-solid fa-code-compare"></i> Compare Molecules</button>
+  </div>
+  <div id="cmp-results" style="display:none">
+    <div class="g2 mb-3">
+      <div class="card2"><div class="ct">Molecule A</div><div id="cmp-2d-1" class="m2d" style="min-height:200px"></div><div class="pg2 mt-3" id="cmp-props-1"></div></div>
+      <div class="card2"><div class="ct">Molecule B</div><div id="cmp-2d-2" class="m2d" style="min-height:200px"></div><div class="pg2 mt-3" id="cmp-props-2"></div></div>
+    </div>
+    <div class="card2 mb-3"><div class="ct"><i class="fa-solid fa-not-equal"></i> Similarity Metrics</div><div id="cmp-sim"></div></div>
+    <div class="card2"><div class="ct"><i class="fa-solid fa-delta"></i> Property Differences (A vs B)</div><canvas id="cmp-delta-chart" height="200"></canvas></div>
+  </div>
+</section>
+</main>
+<div id="toasts"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://unpkg.com/ngl@2.0.0-dev.37/dist/ngl.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+/* ═══════════════════════════════════════════════════════
+   ChemForge Enterprise — Full JavaScript Engine
+   ═══════════════════════════════════════════════════════ */
+
+const API = '';
+
+const State = {
+  smiles: '',
+  mol2dSVG: '',
+  mol3dData: null,
+  properties: null,
+  fingerprints: null,
+  formats: null,
+  charts: {},
+  nglStage: null,
+  nglComponent: null,
+  currentNGLRepr: 'ball+stick',
+  batchResults: [],
+};
+
+const $ = id => document.getElementById(id);
+
+function toast(msg, type='inf', dur=3200) {
+  const el = document.createElement('div');
+  el.className = 'toast2 ' + type;
+  const icons = {suc:'fa-circle-check', err:'fa-circle-xmark', inf:'fa-circle-info', wrn:'fa-triangle-exclamation'};
+  el.innerHTML = '<i class="fa-solid ' + (icons[type]||icons.inf) + '"></i>' + msg;
+  $('toasts').appendChild(el);
+  setTimeout(() => { el.style.animation = 'toastIn .28s ease reverse'; }, dur - 300);
+  setTimeout(() => el.remove(), dur);
+}
+
+function loading(id, show, msg) {
+  msg = msg || 'Computing...';
+  const el = $(id); if (!el) return;
+  let ov = el.querySelector('.lov');
+  if (show) {
+    if (!ov) {
+      ov = document.createElement('div');
+      ov.className = 'lov';
+      ov.innerHTML = '<div class="spin2"></div><p>' + msg + '</p>';
+      el.style.position = 'relative';
+      el.appendChild(ov);
+    }
+  } else { if (ov) ov.remove(); }
+}
+
+function fmtNum(n, dec) {
+  dec = dec != null ? dec : 3;
+  if (n == null) return '--';
+  return typeof n === 'number' ? n.toFixed(dec) : String(n);
+}
+
+function propCell(label, value, unit, cls) {
+  unit = unit || ''; cls = cls || '';
+  return '<div class="pc ' + cls + '"><div class="pl">' + label + '</div><div class="pv">' +
+    (value != null ? value : '--') + '</div>' +
+    (unit ? '<div class="pu">' + unit + '</div>' : '') + '</div>';
+}
+
+function alertBox(msg, type) {
+  type = type || 'inf';
+  const icons = {err:'fa-circle-xmark',suc:'fa-circle-check',inf:'fa-circle-info',wrn:'fa-triangle-exclamation'};
+  return '<div class="al ' + type + '"><i class="fa-solid ' + icons[type] + '"></i><span>' + msg + '</span></div>';
+}
+
+async function api(endpoint, data, method) {
+  method = method || 'POST';
+  const opts = { method: method, headers: { 'Content-Type': 'application/json' } };
+  if (data) opts.body = JSON.stringify(data);
+  const res = await fetch(API + endpoint, opts);
+  const json = await res.json();
+  if (!res.ok) throw new Error(json.message || json.error || 'API error');
+  return json;
+}
+
+/* ─── Navigation ─── */
+function showPg(name) {
+  document.querySelectorAll('.pg').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.nv').forEach(el => el.classList.remove('active'));
+  var pg = $('pg-' + name);
+  if (pg) pg.classList.add('active');
+  var nav = document.querySelector('.nv[data-pg="' + name + '"]');
+  if (nav) nav.classList.add('active');
+}
+
+function switchPropTab(tab, el) {
+  ['overview','druglike','descriptors','alerts','stereo','scaffold'].forEach(function(t) {
+    var el2 = $('pt-' + t); if (el2) el2.style.display = t === tab ? '' : 'none';
+  });
+  document.querySelectorAll('#pg-props .itab').forEach(function(e) { e.classList.remove('active'); });
+  if (el) el.classList.add('active');
+}
+
+function switchFPTab(tab, el) {
+  ['gen','sim','matrix','vs'].forEach(function(t) { var e = $('fp-' + t); if(e) e.style.display = t===tab?'':'none'; });
+  document.querySelectorAll('#pg-fp .itab').forEach(function(e) { e.classList.remove('active'); });
+  if (el) el.classList.add('active');
+}
+
+function switchOptTab(tab, el) {
+  ['geoopt','sp','vib','md'].forEach(function(t) { var e = $('ot-' + t); if(e) e.style.display = t===tab?'':'none'; });
+  document.querySelectorAll('#pg-opt .itab').forEach(function(e) { e.classList.remove('active'); });
+  if (el) el.classList.add('active');
+}
+
+function switchQMTab(tab, el) {
+  ['hfdft','mo','tddft','pop','mp2'].forEach(function(t) { var e = $('qm-' + t); if(e) e.style.display = t===tab?'':'none'; });
+  document.querySelectorAll('#pg-qm .itab').forEach(function(e) { e.classList.remove('active'); });
+  if (el) el.classList.add('active');
+}
+
+function switchDBTab(tab, el) {
+  ['pubchem','chembl','unichem','opsin','bioact'].forEach(function(t) { var e = $('db-' + t); if(e) e.style.display = t===tab?'':'none'; });
+  document.querySelectorAll('#pg-db .itab').forEach(function(e) { e.classList.remove('active'); });
+  if (el) el.classList.add('active');
+}
+
+/* ─── Molecule loading ─── */
+function loadMol(smiles) {
+  $('smiles-inp').value = smiles;
+  $('tb-smiles').value = smiles;
+  State.smiles = smiles;
+  parseSMILES();
+}
+
+function analyzeTopbar() {
+  var val = $('tb-smiles').value.trim(); if (!val) return;
+  $('smiles-inp').value = val; State.smiles = val;
+  parseSMILES(); showPg('build');
+}
+
+function clearAll() {
+  $('smiles-inp').value = ''; $('tb-smiles').value = ''; State.smiles = '';
+  $('preview-2d').innerHTML = '<div class="mpl"><i class="fa-solid fa-hexagon-nodes"></i><p>Enter SMILES or name<br/>to visualize</p></div>';
+  $('quick-card').style.display = 'none';
+  $('smiles-display-card').style.display = 'none';
+  $('smiles-val').innerHTML = '';
+}
+
+async function parseSMILES() {
+  var smiles = $('smiles-inp').value.trim();
+  if (!smiles) { toast('Enter a SMILES string', 'wrn'); return; }
+  State.smiles = smiles; $('tb-smiles').value = smiles;
+  $('smiles-colored').innerHTML = colorSMILES(smiles);
+  $('smiles-display-card').style.display = '';
+  loading('preview-2d', true, 'Parsing...');
+  try {
+    var res = await api('/api/molecule/from-smiles', {smiles: smiles});
+    $('smiles-val').innerHTML = alertBox('<strong>Valid SMILES</strong> — ' + (res.formula||'') + ' · ' + res.numAtoms + ' atoms', 'suc');
+    $('formula-disp').textContent = res.formula || '';
+    $('mw-disp').textContent = res.exactMW ? 'MW: ' + fmtNum(res.exactMW, 2) + ' g/mol' : '';
+    show2DSVG('preview-2d', res.svg2d);
+    State.mol2dSVG = res.svg2d;
+    $('quick-pg').innerHTML = [
+      propCell('Formula', res.formula || '--'),
+      propCell('Atoms', res.numAtoms),
+      propCell('Bonds', res.numBonds),
+      propCell('InChIKey', res.inchiKey ? res.inchiKey.substring(0,14)+'...' : '--'),
+    ].join('');
+    $('quick-card').style.display = '';
+    toast('Molecule parsed: ' + (res.formula||smiles.substring(0,20)), 'suc');
+    // Update viz-2d too
+    show2DSVG('viz-2d', res.svg2d);
+  } catch(e) {
+    $('smiles-val').innerHTML = alertBox(e.message, 'err');
+    loading('preview-2d', false);
+    toast(e.message, 'err');
+  }
+}
+
+function show2DSVG(id, svg) {
+  var c = $(id); if (!c) return;
+  if (!svg) { c.innerHTML = '<div class="mpl"><i class="fa-solid fa-image"></i><p>No structure data</p></div>'; return; }
+  c.innerHTML = svg;
+  loading(id, false);
+}
+
+function colorSMILES(smiles) {
+  var html = ''; var i = 0;
+  while (i < smiles.length) {
+    var ch = smiles[i];
+    if (ch === '(') { html += '<span class="sBranch">(</span>'; i++; }
+    else if (ch === ')') { html += '<span class="sBranch">)</span>'; i++; }
+    else if (ch >= '1' && ch <= '9') { html += '<span class="sRing">' + ch + '</span>'; i++; }
+    else if (ch === '-' || ch === '=' || ch === '#' || ch === ':') { html += '<span class="sBond">' + ch + '</span>'; i++; }
+    else if (ch === 'C' && smiles[i+1] === 'l') { html += '<span class="sCl">Cl</span>'; i += 2; }
+    else if (ch === 'B' && smiles[i+1] === 'r') { html += '<span class="sBr">Br</span>'; i += 2; }
+    else if (ch === 'C') { html += '<span class="sC">C</span>'; i++; }
+    else if (ch === 'N') { html += '<span class="sN">N</span>'; i++; }
+    else if (ch === 'O') { html += '<span class="sO">O</span>'; i++; }
+    else if (ch === 'S') { html += '<span class="sS">S</span>'; i++; }
+    else if (ch === 'F') { html += '<span class="sF">F</span>'; i++; }
+    else if (ch === 'P') { html += '<span class="sP">P</span>'; i++; }
+    else { html += ch; i++; }
+  }
+  return html;
+}
+
+async function canonicalize() {
+  if (!State.smiles) return;
+  try {
+    var res = await api('/api/molecule/convert', {smiles: State.smiles, outputFormat: 'smiles'});
+    $('smiles-inp').value = res.output; State.smiles = res.output;
+    $('smiles-colored').innerHTML = colorSMILES(res.output);
+    toast('Canonicalized', 'suc');
+  } catch(e) { toast(e.message, 'err'); }
+}
+
+function copySMILES() {
+  if (State.smiles) { navigator.clipboard.writeText(State.smiles); toast('Copied to clipboard', 'suc'); }
+}
+
+function onSmilesChange(val) { State.smiles = val.trim(); }
+
+async function resolveName() {
+  var name = $('name-inp').value.trim(); if (!name) return;
+  $('name-res').innerHTML = alertBox('Resolving via PubChem...', 'inf');
+  try {
+    var res = await api('/api/molecule/from-name', {name: name});
+    $('name-res').innerHTML = alertBox('<strong>' + (res.iupacName||name) + '</strong> resolved', 'suc');
+    if (res.smiles) {
+      $('smiles-inp').value = res.smiles; State.smiles = res.smiles;
+      show2DSVG('preview-2d', res.svg2d); State.mol2dSVG = res.svg2d;
+      $('smiles-colored').innerHTML = colorSMILES(res.smiles);
+      $('formula-disp').textContent = res.formula || '';
+      $('smiles-display-card').style.display = '';
+      toast('Resolved: ' + (res.formula||''), 'suc');
+    }
+  } catch(e) { $('name-res').innerHTML = alertBox(e.message, 'err'); }
+}
+
+async function parseInChI() {
+  var inchi = $('inchi-inp').value.trim(); if (!inchi) return;
+  try {
+    var res = await api('/api/molecule/from-inchi', {inchi: inchi});
+    $('smiles-inp').value = res.smiles; State.smiles = res.smiles;
+    show2DSVG('preview-2d', res.svg2d); State.mol2dSVG = res.svg2d;
+    toast('Parsed from InChI', 'suc');
+  } catch(e) { toast(e.message, 'err'); }
+}
+
+async function loadCID() {
+  var cid = parseInt($('cid-inp').value); if (!cid) return;
+  try {
+    var res = await api('/api/external/pubchem/search', {query: String(cid), queryType: 'cid'});
+    if (res.results && res.results[0]) {
+      loadMol(res.results[0].smiles);
+      toast('Loaded CID ' + cid + ': ' + (res.results[0].formula||''), 'suc');
+    }
+  } catch(e) { toast(e.message, 'err'); }
+}
+
+function onFileDrop(e) {
+  e.preventDefault(); $('dz').classList.remove('over');
+  var file = e.dataTransfer.files[0]; if (file) onFileUpload(file);
+}
+
+async function onFileUpload(file) {
+  if (!file) return;
+  var text = await file.text();
+  var ext = file.name.split('.').pop().toLowerCase();
+  if (ext === 'sdf' || ext === 'mol') {
+    try {
+      var res = await api('/api/molecule/from-molblock', {molblock: text});
+      $('smiles-inp').value = res.smiles; State.smiles = res.smiles;
+      show2DSVG('preview-2d', res.svg2d); State.mol2dSVG = res.svg2d;
+      toast('Loaded ' + file.name, 'suc');
+    } catch(e) { toast(e.message, 'err'); }
+  } else { toast('File loaded — use Format Converter to process XYZ/PDB', 'inf'); }
+}
+
+/* ─── 3D Generation ─── */
+async function gen3D() {
+  if (!State.smiles) { toast('Load a molecule first', 'wrn'); return; }
+  var method = $('gen3d-method').value;
+  try {
+    var res = await api('/api/molecule/generate-3d', {smiles: State.smiles, method: method});
+    State.mol3dData = res;
+    var tb = $('coords-tb');
+    tb.innerHTML = res.atoms.slice(0, 80).map(function(a, i) {
+      return '<tr><td class="hi">' + (i+1) + '</td><td>' + a.symbol + '</td>' +
+             '<td>' + a.x.toFixed(3) + '</td><td>' + a.y.toFixed(3) + '</td><td>' + a.z.toFixed(3) + '</td></tr>';
+    }).join('');
+    renderAtomPie(res.atoms);
+    if (res.pdb) renderNGL(res.pdb);
+    show2DSVG('viz-2d', State.mol2dSVG);
+    toast('3D generated: ' + res.numAtoms + ' atoms', 'suc');
+  } catch(e) { toast(e.message, 'err'); }
+}
+
+/* ─── Atom Pie ─── */
+function renderNGL(pdb) {
+  if (!pdb || typeof NGL === 'undefined') return;
+  var c = $('ngl-container'); c.innerHTML = '';
+  if (State.nglStage) { State.nglStage.dispose(); State.nglStage = null; }
+  State.nglStage = new NGL.Stage(c, {backgroundColor: '#070d18'});
+  State.nglStage.loadFile(new Blob([pdb], {type: 'text/plain'}), {ext: 'pdb'}).then(function(comp) {
+    State.nglComponent = comp;
+    comp.addRepresentation(State.currentNGLRepr, {colorScheme: 'element'});
+    comp.autoView();
+  }).catch(function(e) { console.warn('NGL:', e); });
+}
+
+function setNGL(repr, btn) {
+  document.querySelectorAll('#ngl-container ~ .vcr .vb').forEach(function(b) { b.classList.remove('active'); });
+  if (btn) btn.classList.add('active');
+  State.currentNGLRepr = repr;
+  if (!State.nglComponent) return;
+  State.nglComponent.removeAllRepresentations();
+  State.nglComponent.addRepresentation(repr, {colorScheme: 'element'});
+}
+
+/* ─── Atom Pie ─── */
+function renderAtomPie(atoms) {
+  var counts = {};
+  atoms.forEach(function(a) { counts[a.symbol] = (counts[a.symbol]||0)+1; });
+  var labels = Object.keys(counts), data = Object.values(counts);
+  var palette = ['#00e5ff','#39ff14','#ff2d78','#ffb300','#a855f7','#00bfb3','#66b3ff','#ff6b6b','#e88c5a'];
+  destroyChart('atom-pie');
+  var ctx = $('atom-pie').getContext('2d');
+  State.charts['atom-pie'] = new Chart(ctx, {
+    type: 'doughnut',
+    data: { labels: labels, datasets: [{ data: data, backgroundColor: palette.slice(0, labels.length), borderWidth: 0 }] },
+    options: { responsive: true, plugins: { legend: { labels: { color: '#7899b4', font: {family: 'JetBrains Mono', size: 10} } } } }
+  });
+}
+
+function destroyChart(id) {
+  if (State.charts[id]) { State.charts[id].destroy(); delete State.charts[id]; }
+}
+
+/* ─── Properties ─── */
+async function calcProps() {
+  if (!State.smiles) { toast('Load a molecule first', 'wrn'); return; }
+  toast('Calculating properties...', 'inf');
+  try {
+    var results = await Promise.allSettled([
+      api('/api/molecule/properties', {smiles: State.smiles}),
+      api('/api/molecule/alerts', {smiles: State.smiles}),
+      api('/api/molecule/stereochemistry', {smiles: State.smiles}),
+      api('/api/molecule/scaffold', {smiles: State.smiles}),
+    ]);
+    if (results[0].status === 'fulfilled') {
+      State.properties = results[0].value;
+      renderPropsOverview(results[0].value);
+      renderDrugLikeness(results[0].value);
+      renderDescriptorsTable(results[0].value);
+      toast('Properties calculated', 'suc');
+    }
+    if (results[1].status === 'fulfilled') renderAlerts(results[1].value);
+    if (results[2].status === 'fulfilled') renderStereo(results[2].value);
+    if (results[3].status === 'fulfilled') renderScaffold(results[3].value);
+  } catch(e) { toast(e.message, 'err'); }
+}
+
+function renderPropsOverview(p) {
+  var qed = p.qed != null ? p.qed : null;
+  $('qed-val').textContent = qed != null ? qed.toFixed(3) : '--';
+  $('qed-val').className = qed > 0.6 ? 'glow-g' : 'glow-c';
+  if (qed != null) {
+    destroyChart('qed-bar');
+    var ctx = $('qed-bar').getContext('2d');
+    State.charts['qed-bar'] = new Chart(ctx, {
+      type: 'bar',
+      data: { labels: ['QED'], datasets: [{data:[qed], backgroundColor: qed>0.6?'#39ff14':qed>0.3?'#ffb300':'#ff2d78', borderWidth:0, borderRadius:3}] },
+      options: {indexAxis:'y', responsive:true, plugins:{legend:{display:false}},
+        scales:{x:{min:0,max:1,ticks:{color:'#3a5a78',font:{family:'JetBrains Mono',size:9}},grid:{color:'rgba(0,229,255,.06)'}},
+                y:{ticks:{display:false},grid:{display:false}}}}
+    });
+  }
+  $('key-metrics').innerHTML = [
+    propCell('Mol. Weight', fmtNum(p.avgMW,2), 'g/mol', p.avgMW>500?'warn':'ok'),
+    propCell('LogP', fmtNum(p.logP), '', p.logP>5?'warn':p.logP<-2?'warn':'ok'),
+    propCell('TPSA', fmtNum(p.tpsa,1), 'Ang2', p.tpsa>140?'warn':'ok'),
+    propCell('HBD', p.hBondDonors, '', p.hBondDonors>5?'warn':'ok'),
+    propCell('HBA', p.hBondAcceptors, '', p.hBondAcceptors>10?'warn':'ok'),
+    propCell('Rot. Bonds', p.numRotatableBonds, '', p.numRotatableBonds>10?'warn':'ok'),
+  ].join('');
+  $('overview-grid').innerHTML = [
+    propCell('Exact MW', fmtNum(p.exactMW,4), 'Da'),
+    propCell('Formula', p.formula||'--'),
+    propCell('Heavy Atoms', p.numHeavyAtoms),
+    propCell('Rings', p.numRings),
+    propCell('Arom. Rings', p.numAromaticRings),
+    propCell('fsp3', fmtNum(p.fractionCSP3,3)),
+    propCell('Mol. Refract.', fmtNum(p.molRefractivity,2)),
+    propCell('Labute ASA', fmtNum(p.labuteASA,2), 'Ang2'),
+    propCell('Bertz CT', fmtNum(p.bertzCT,1)),
+    propCell('kappa1', fmtNum(p.kappa1,3)),
+    propCell('kappa2', fmtNum(p.kappa2,3)),
+    propCell('kappa3', fmtNum(p.kappa3,3)),
+    propCell('Stereocenters', p.numStereocenters),
+    propCell('Formal Charge', p.formalCharge),
+    propCell('QED', fmtNum(p.qed,4), '', p.qed>0.6?'ok':p.qed>0.3?'warn':'bad'),
+  ].join('');
+  renderRadarChart(p);
+}
+
+function renderRadarChart(p) {
+  destroyChart('radar-chart');
+  var vals = {
+    'MW/500': Math.min((p.avgMW||0)/500,1),
+    'LogP/5': Math.min(Math.max((p.logP||0)/5,0),1),
+    'TPSA/140': Math.min((p.tpsa||0)/140,1),
+    'HBD/5': Math.min((p.hBondDonors||0)/5,1),
+    'HBA/10': Math.min((p.hBondAcceptors||0)/10,1),
+    'RotB/10': Math.min((p.numRotatableBonds||0)/10,1),
+    'Rings': Math.min((p.numRings||0)/8,1),
+    'QED': p.qed||0,
+  };
+  var ctx = $('radar-chart').getContext('2d');
+  State.charts['radar-chart'] = new Chart(ctx, {
+    type: 'radar',
+    data: {
+      labels: Object.keys(vals),
+      datasets: [
+        { label: 'Molecule', data: Object.values(vals), backgroundColor: 'rgba(0,229,255,.12)', borderColor: '#00e5ff', borderWidth: 2, pointBackgroundColor: '#00e5ff', pointRadius: 3 },
+        { label: 'Drug-like', data: [1,1,1,1,1,1,0.5,0.6], backgroundColor: 'rgba(57,255,20,.05)', borderColor: 'rgba(57,255,20,.3)', borderWidth: 1, pointRadius: 0 }
+      ]
+    },
+    options: { responsive: true,
+      scales: { r: { ticks: {display:false}, grid: {color:'rgba(0,229,255,.1)'}, pointLabels: {color:'#7899b4',font:{family:'Orbitron',size:8}}, angleLines: {color:'rgba(0,229,255,.08)'}, min:0, max:1 } },
+      plugins: { legend: { labels: { color: '#7899b4', font: {family:'JetBrains Mono',size:9} } } }
+    }
+  });
+}
+
+function renderDrugLikeness(p) {
+  var filters = [
+    {name:'Lipinski Ro5', data:p.lipinskiViolations, icon:'fa-tablets'},
+    {name:'Veber (Oral)', data:p.veberViolations, icon:'fa-pills'},
+    {name:'Egan (GI Abs)', data:p.eganViolations, icon:'fa-stomach'},
+    {name:'Ghose Filter', data:p.ghoseViolations, icon:'fa-filter'},
+    {name:'Pfizer 3/75', data:p.reoViolations, icon:'fa-flask'},
+    {name:'Lead-like', data:p.leadLikeness, icon:'fa-star'},
+  ];
+  var html = '';
+  filters.forEach(function(f) {
+    if (!f.data) return;
+    var pass = f.data.pass; var viols = f.data.violations || [];
+    html += '<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">';
+    html += '<span style="font-family:var(--fH);font-size:9px;letter-spacing:1px;color:var(--t0)"><i class="fa-solid ' + f.icon + '"></i> ' + f.name + '</span>';
+    html += '<span class="fbadge ' + (pass?'pass':f.data.count<=1?'warn':'fail') + '">' + (pass?'PASS':f.data.count+' VIOLATIONS') + '</span></div>';
+    if (viols.length > 0) {
+      viols.forEach(function(v) { html += '<div class="vi f"><i class="fa-solid fa-xmark"></i>' + v + '</div>'; });
+    } else {
+      html += '<div class="vi p"><i class="fa-solid fa-check"></i>All criteria satisfied</div>';
+    }
+    html += '</div>';
+  });
+  $('drug-filters').innerHTML = html || '<div class="mpl" style="height:80px"><p>No data</p></div>';
+  renderDruglikeBar(p);
+}
+
+function renderDruglikeBar(p) {
+  destroyChart('druglike-bar');
+  var ctx = $('druglike-bar').getContext('2d');
+  State.charts['druglike-bar'] = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: ['MW','LogP','TPSA','HBD','HBA','RotBonds'],
+      datasets: [
+        {label:'Value', data:[p.avgMW,p.logP,p.tpsa,p.hBondDonors,p.hBondAcceptors,p.numRotatableBonds], backgroundColor:'rgba(0,229,255,.5)', borderColor:'#00e5ff', borderWidth:1},
+        {label:'Limit',  data:[500,5,140,5,10,10], backgroundColor:'rgba(255,45,120,.2)', borderColor:'#ff2d78', borderWidth:1},
+      ]
+    },
+    options: {responsive:true,
+      scales:{x:{ticks:{color:'#7899b4',font:{family:'Orbitron',size:8}},grid:{color:'rgba(0,229,255,.05)'}},
+              y:{ticks:{color:'#7899b4',font:{size:9}},grid:{color:'rgba(0,229,255,.05)'}}},
+      plugins:{legend:{labels:{color:'#7899b4',font:{size:9}}}}}
+  });
+}
+
+function renderDescriptorsTable(p) {
+  var descs = [
+    {name:'Molecular Weight',val:p.avgMW&&p.avgMW.toFixed(3),cat:'Physical'},
+    {name:'Exact Mass',val:p.exactMW&&p.exactMW.toFixed(4),cat:'Physical'},
+    {name:'Molecular Formula',val:p.formula,cat:'Composition'},
+    {name:'LogP (Wildman-Crippen)',val:p.logP&&p.logP.toFixed(3),cat:'Lipophilicity'},
+    {name:'TPSA',val:p.tpsa&&p.tpsa.toFixed(2),cat:'Polarity'},
+    {name:'H-Bond Donors',val:p.hBondDonors,cat:'HBond'},
+    {name:'H-Bond Acceptors',val:p.hBondAcceptors,cat:'HBond'},
+    {name:'Rotatable Bonds',val:p.numRotatableBonds,cat:'Flexibility'},
+    {name:'Ring Count',val:p.numRings,cat:'Rings'},
+    {name:'Aromatic Rings',val:p.numAromaticRings,cat:'Rings'},
+    {name:'Aliphatic Rings',val:p.numAliphaticRings,cat:'Rings'},
+    {name:'Heavy Atom Count',val:p.numHeavyAtoms,cat:'Count'},
+    {name:'fsp3',val:p.fractionCSP3&&p.fractionCSP3.toFixed(3),cat:'Geometry'},
+    {name:'Stereocenters',val:p.numStereocenters,cat:'Stereo'},
+    {name:'QED',val:p.qed&&p.qed.toFixed(4),cat:'Drug-like'},
+    {name:'Mol. Refractivity',val:p.molRefractivity&&p.molRefractivity.toFixed(2),cat:'Electronic'},
+    {name:'Labute ASA',val:p.labuteASA&&p.labuteASA.toFixed(2),cat:'Surface'},
+    {name:'Bertz CT',val:p.bertzCT&&p.bertzCT.toFixed(2),cat:'Complexity'},
+    {name:'BalabanJ',val:p.balabanj&&p.balabanj.toFixed(4),cat:'Topology'},
+    {name:'Kappa1',val:p.kappa1&&p.kappa1.toFixed(4),cat:'Topology'},
+    {name:'Kappa2',val:p.kappa2&&p.kappa2.toFixed(4),cat:'Topology'},
+    {name:'Kappa3',val:p.kappa3&&p.kappa3.toFixed(4),cat:'Topology'},
+    {name:'Hall-Kier Alpha',val:p.hallKierAlpha&&p.hallKierAlpha.toFixed(4),cat:'Topology'},
+    {name:'Spiro Atoms',val:p.numSpiroAtoms,cat:'Rings'},
+    {name:'Bridgehead Atoms',val:p.numBridgeheadAtoms,cat:'Rings'},
+    {name:'Amide Bonds',val:p.numAmideBonds,cat:'Count'},
+    {name:'Formal Charge',val:p.formalCharge,cat:'Electronic'},
+    {name:'InChIKey',val:p.inchiKey,cat:'ID'},
+  ];
+  window._allDescs = descs;
+  renderDescTable(descs);
+}
+
+function renderDescTable(descs) {
+  $('desc-tb').innerHTML = descs.map(function(d) {
+    return '<tr><td class="hi">' + d.name + '</td><td>' + (d.val!=null?d.val:'--') + '</td><td style="color:var(--t2)">' + d.cat + '</td></tr>';
+  }).join('');
+}
+
+function filterDesc(q) {
+  if (!window._allDescs) return;
+  renderDescTable(window._allDescs.filter(function(d) {
+    return d.name.toLowerCase().includes(q.toLowerCase()) || d.cat.toLowerCase().includes(q.toLowerCase());
+  }));
+}
+
+function renderAlerts(a) {
+  function doAlert(data, id) {
+    var el = $(id); if (!el) return;
+    if (data.count === 0) {
+      el.innerHTML = '<div class="vi p" style="padding:10px"><i class="fa-solid fa-shield-check fa-lg"></i> <strong>No alerts found</strong></div>';
+    } else {
+      el.innerHTML = '<div style="margin-bottom:8px"><span class="fbadge fail">' + data.count + ' ALERT(S)</span></div>' +
+        data.hits.slice(0,10).map(function(h) { return '<div class="vi f"><i class="fa-solid fa-triangle-exclamation"></i>' + h + '</div>'; }).join('');
+    }
+  }
+  if (a.pains) doAlert(a.pains, 'pains-res');
+  if (a.brenk) doAlert(a.brenk, 'brenk-res');
+  if (a.nih)   doAlert(a.nih, 'nih-res');
+}
+
+function renderStereo(s) {
+  var cc = $('stereo-res');
+  if (!s.chiralCenters || s.chiralCenters.length === 0) {
+    cc.innerHTML = '<div class="vi p" style="padding:10px"><i class="fa-solid fa-check"></i> No chiral centers</div>';
+  } else {
+    cc.innerHTML = '<div style="margin-bottom:8px"><span class="fbadge warn">' + s.numChiralCenters + ' CHIRAL CENTER(S)</span></div>' +
+      s.chiralCenters.map(function(c) {
+        return '<div class="vi" style="padding:5px 0"><i class="fa-solid fa-circle-half-stroke" style="color:var(--violet)"></i> Atom ' + c.atomIdx + ': <strong>' + c.chirality + '</strong></div>';
+      }).join('');
+  }
+  var db = $('dblbond-res');
+  if (!s.doubleBondStereo || s.doubleBondStereo.length === 0) {
+    db.innerHTML = '<div class="vi p" style="padding:10px"><i class="fa-solid fa-check"></i> No double bond stereo</div>';
+  } else {
+    db.innerHTML = s.doubleBondStereo.map(function(b) {
+      return '<div class="vi" style="padding:5px 0"><i class="fa-solid fa-equals" style="color:var(--cyan)"></i> Bond ' + b.bondIdx + ': ' + b.stereo + '</div>';
+    }).join('');
+  }
+}
+
+function renderScaffold(s) {
+  if (s.scaffoldSVG) show2DSVG('murcko-svg', s.scaffoldSVG);
+  if (s.scaffoldSMILES) $('murcko-smi').textContent = s.scaffoldSMILES;
+  if (s.genericScaffoldSMILES) $('generic-smi').textContent = s.genericScaffoldSMILES;
+  api('/api/molecule/fragments', {smiles: State.smiles}).then(function(f) {
+    if (f.bricsFragments) {
+      $('frags-res').innerHTML = '<div style="margin-bottom:6px"><span class="fbadge pass">BRICS: ' + f.numBricsFrags + '</span> <span class="fbadge warn" style="margin-left:6px">RECAP: ' + f.numRecapFrags + '</span></div>' +
+        '<div style="display:flex;flex-wrap:wrap;gap:5px">' +
+        f.bricsFragments.slice(0,15).map(function(fr) {
+          return '<span style="padding:3px 10px;background:rgba(0,229,255,.05);border:1px solid var(--b0);border-radius:20px;font-family:var(--fD);font-size:9px;color:var(--t1)">' + fr + '</span>';
+        }).join('') + '</div>';
+    }
+  }).catch(function() {});
+}
+
+function exportCSV() {
+  if (!State.properties) { toast('Calculate properties first', 'wrn'); return; }
+  var p = State.properties;
+  var rows = [['Property','Value'],['SMILES',p.smiles||''],['Formula',p.formula||''],['MW',p.avgMW||''],['LogP',p.logP||''],['TPSA',p.tpsa||''],['HBD',p.hBondDonors||''],['HBA',p.hBondAcceptors||''],['QED',p.qed||''],['Lipinski_pass',p.lipinskiViolations&&p.lipinskiViolations.pass||'']];
+  dlText(rows.map(function(r) { return r.join(','); }).join('\n'), 'properties.csv', 'text/csv');
+}
+
+function exportJSON() {
+  if (!State.properties) { toast('Calculate properties first', 'wrn'); return; }
+  dlText(JSON.stringify(State.properties, null, 2), 'properties.json', 'application/json');
+}
+
+function dlText(content, filename, type) {
+  type = type || 'text/plain';
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([content], {type: type}));
+  a.download = filename; a.click();
+}
+
+/* ─── Fingerprints ─── */
+async function genFP() {
+  if (!State.smiles) { toast('Load a molecule first', 'wrn'); return; }
+  toast('Generating fingerprints...', 'inf');
+  try {
+    var res = await api('/api/molecule/fingerprints', {smiles: State.smiles});
+    State.fingerprints = res.fingerprints;
+    renderFPPanels(res.fingerprints);
+    toast('Fingerprints generated', 'suc');
+  } catch(e) { toast(e.message, 'err'); }
+}
+
+function renderFPPanels(fps) {
+  var list = $('fp-list'); var bitSel = $('fp-bit-sel');
+  bitSel.innerHTML = '<option value="">-- select FP --</option>';
+  var html = '';
+  for (var key in fps) {
+    var fp = fps[key];
+    if (!fp || fp.error) { html += '<div class="fp-panel"><div class="fpn">' + key.toUpperCase() + '</div><div class="fpd" style="color:var(--magenta)">' + (fp&&fp.error||'Failed') + '</div></div>'; continue; }
+    var density = fp.density || (fp.onBits/(fp.bits||2048));
+    var k2 = key;
+    html += '<div class="fp-panel" onclick="showFPBits(\'' + k2 + '\')">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center">' +
+      '<div class="fpn">' + (fp.name||key.toUpperCase()) + '</div>' +
+      '<span style="font-family:var(--fD);font-size:10px;color:var(--cyan)">' + (fp.onBits||'?') + ' / ' + (fp.bits||'?') + ' bits</span></div>' +
+      '<div class="fpd">' + (fp.description||fp.category||'') + '</div>' +
+      '<div class="fp-density-bar"><div class="f" style="width:' + (density*100).toFixed(1) + '%"></div></div>' +
+      '<div style="font-family:var(--fD);font-size:9px;color:var(--t2)">Density: ' + (density*100).toFixed(2) + '%</div></div>';
+    var opt = document.createElement('option'); opt.value = key; opt.textContent = fp.name||key.toUpperCase(); bitSel.appendChild(opt);
+  }
+  list.innerHTML = html;
+  var keys = []; var vals = [];
+  for (var k in fps) { if (fps[k] && !fps[k].error && fps[k].onBits) { keys.push(k.toUpperCase()); vals.push((fps[k].onBits/(fps[k].bits||2048))*100); } }
+  destroyChart('fp-bar-chart');
+  if (keys.length > 0) {
+    var ctx = $('fp-bar-chart').getContext('2d');
+    State.charts['fp-bar-chart'] = new Chart(ctx, {
+      type:'bar', data:{labels:keys, datasets:[{data:vals, backgroundColor:keys.map(function(_,i){return 'hsl('+(180+i*15)+',100%,60%)'}), borderWidth:0, borderRadius:3}]},
+      options:{responsive:true, plugins:{legend:{display:false}},
+        scales:{x:{ticks:{color:'#3a5a78',font:{family:'Orbitron',size:7}}},
+                y:{ticks:{color:'#3a5a78',font:{size:9}}, title:{display:true,text:'Density (%)',color:'#3a5a78',font:{family:'Orbitron',size:8}}}}}
+    });
+  }
+}
+
+function showFPBits(key) {
+  if (!State.fingerprints || !key) return;
+  var fp = State.fingerprints[key]; if (!fp) return;
+  $('fp-bit-sel').value = key;
+  var display = $('fp-bits-display'); var nbits = Math.min(fp.bits||2048, 1024);
+  var onSet = new Set(fp.vector||[]);
+  var html = '';
+  for (var i = 0; i < Math.min(nbits, 1024); i++) { html += '<div class="fpb ' + (onSet.has(i)?'on':'') + '"></div>'; }
+  display.innerHTML = html;
+  $('fp-bits-info').textContent = (fp.onBits||'?') + ' on-bits / ' + nbits + ' total — Density: ' + ((fp.density||0)*100).toFixed(2) + '%';
+}
+
+async function calcSim() {
+  var s1 = $('sim1').value.trim(), s2 = $('sim2').value.trim();
+  if (!s1 || !s2) { toast('Enter both SMILES', 'wrn'); return; }
+  try {
+    var res = await api('/api/molecule/similarity', {smiles1:s1, smiles2:s2, fpType:$('sim-fp').value});
+    var html = '<div class="g2" style="margin-bottom:12px">';
+    for (var m in res.similarity) {
+      var v = res.similarity[m]; if (v == null) continue;
+      html += '<div><div style="font-family:var(--fH);font-size:8px;letter-spacing:1px;color:var(--t2);margin-bottom:3px">' + m.toUpperCase() + '</div>' +
+        '<div style="display:flex;align-items:center;gap:8px"><div class="sbar"><div class="f" style="width:' + (v*100).toFixed(1) + '%"></div></div>' +
+        '<div class="sv">' + v.toFixed(4) + '</div></div></div>';
+    }
+    $('sim-res').innerHTML = html + '</div>';
+    var r1 = await api('/api/molecule/render-2d', {smiles:s1,width:280,height:200});
+    var r2 = await api('/api/molecule/render-2d', {smiles:s2,width:280,height:200});
+    show2DSVG('sim-2d-1', r1.svg); $('sim-mol1-card').style.display='';
+    show2DSVG('sim-2d-2', r2.svg); $('sim-mol2-card').style.display='';
+  } catch(e) { $('sim-res').innerHTML = alertBox(e.message, 'err'); }
+}
+
+async function calcMatrix() {
+  var lines = $('matrix-smiles').value.trim().split('\n').filter(Boolean);
+  if (lines.length < 2) { toast('Enter at least 2 SMILES', 'wrn'); return; }
+  try {
+    var res = await api('/api/molecule/similarity-matrix', {smilesList:lines, fpType:$('matrix-fp').value});
+    renderHeatmap(res); toast('Matrix computed', 'suc');
+  } catch(e) { toast(e.message, 'err'); }
+}
+
+function renderHeatmap(res) {
+  var canvas = $('matrix-canvas'); var n = res.size;
+  var cellSize = Math.min(50, Math.floor(580/n));
+  canvas.width = n*cellSize+90; canvas.height = n*cellSize+60;
+  canvas.style.height = canvas.height + 'px';
+  var ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#030810'; ctx.fillRect(0,0,canvas.width,canvas.height);
+  for (var i=0;i<n;i++) { for (var j=0;j<n;j++) {
+    var val = res.matrix[i][j];
+    ctx.fillStyle = i===j ? '#00e5ff' : 'rgb(0,' + Math.round(val*140) + ',' + Math.round(val*255) + ')';
+    ctx.fillRect(50+j*cellSize,10+i*cellSize,cellSize-1,cellSize-1);
+    if (cellSize>26) {
+      ctx.fillStyle = val>0.5?'#000':'#e8f4fd'; ctx.font=(Math.max(8,cellSize/4))+'px JetBrains Mono'; ctx.textAlign='center';
+      ctx.fillText(val.toFixed(2), 50+j*cellSize+cellSize/2, 10+i*cellSize+cellSize/2+4);
+    }
+  }}
+  ctx.fillStyle='#7899b4'; ctx.font='8px Orbitron'; ctx.textAlign='right';
+  res.labels.forEach(function(l,i) { ctx.fillText(l.substring(0,12), 46, 10+i*cellSize+cellSize/2+3); });
+}
+
+async function runVS() {
+  var query = $('vs-query').value.trim(), lib = $('vs-lib').value.trim().split('\n').filter(Boolean);
+  var thresh = parseFloat($('vs-thresh').value);
+  if (!query||lib.length===0) { toast('Enter query and library', 'wrn'); return; }
+  try {
+    var res = await api('/api/molecule/virtual-screening', {query:query, library:lib, threshold:thresh});
+    $('vs-results-card').style.display='';
+    if (res.hits.length===0) { $('vs-results').innerHTML = alertBox('No hits above threshold '+thresh,'wrn'); return; }
+    $('vs-results').innerHTML = '<div style="margin-bottom:10px;font-family:var(--fD);font-size:11px;color:var(--t2)">' + res.numHits + ' hits from ' + res.librarySize + ' molecules</div>' +
+      res.hits.map(function(h,i) {
+        return '<div style="display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.04)">' +
+          '<span style="font-family:var(--fH);font-size:9px;color:var(--t2);min-width:24px">#'+(i+1)+'</span>' +
+          '<span style="font-family:var(--fD);font-size:11px;color:var(--t0);flex:1">' + h.smiles + '</span>' +
+          '<div style="display:flex;align-items:center;gap:8px;min-width:160px"><div class="sbar"><div class="f" style="width:' + (h.similarity*100).toFixed(1) + '%"></div></div><div class="sv">' + h.similarity.toFixed(3) + '</div></div></div>';
+      }).join('');
+  } catch(e) { toast(e.message, 'err'); }
+}
+
+/* ─── Formats ─── */
+async function generateAllFormats() {
+  if (!State.smiles) { toast('Load a molecule first','wrn'); return; }
+  toast('Generating formats...','inf');
+  try {
+    var res = await api('/api/molecule/all-formats', {smiles: State.smiles});
+    State.formats = res;
+    var grid = $('format-grid');
+    var fmts = [
+      {key:'smiles',name:'Canonical SMILES',icon:'fa-code'},
+      {key:'inchi',name:'InChI',icon:'fa-fingerprint'},
+      {key:'inchiKey',name:'InChIKey',icon:'fa-key'},
+      {key:'molblock2d',name:'MOL V2000 (2D)',icon:'fa-file-code'},
+      {key:'molblock3d',name:'MOL V2000 (3D)',icon:'fa-cube'},
+      {key:'sdf',name:'SDF Format',icon:'fa-file'},
+      {key:'xyz',name:'XYZ Coordinates',icon:'fa-location-crosshairs'},
+      {key:'pdb',name:'PDB Format',icon:'fa-dna'},
+    ];
+    grid.innerHTML = fmts.map(function(f) {
+      var val = res[f.key] || '--';
+      return '<div class="card2 fmt-block"><div class="ct" style="justify-content:space-between"><span><i class="fa-solid ' + f.icon + '"></i> ' + f.name + '</span><button class="bic fmt-copy" onclick="copyFmt(\'' + f.key + '\')" title="Copy"><i class="fa-solid fa-copy"></i></button></div>' +
+        '<div class="cb" id="fmt-' + f.key + '" style="max-height:130px">' + escHTML(val) + '</div>' +
+        '<button class="btn-c mt-2" style="font-size:8px" onclick="dlFmt(\'' + f.key + '\',\'' + f.name + '\')"><i class="fa-solid fa-download"></i> Download</button></div>';
+    }).join('');
+    toast('All formats generated', 'suc');
+  } catch(e) { toast(e.message,'err'); }
+}
+
+function escHTML(s) { if (!s) return ''; var d=document.createElement('div'); d.textContent=s; return d.innerHTML; }
+function copyFmt(key) { var el=$('fmt-'+key); if(el){navigator.clipboard.writeText(el.textContent);toast('Copied','suc');} }
+function dlFmt(key, name) {
+  if (!State.formats) return; var val = State.formats[key]; if (!val) return;
+  var exts={smiles:'smi',inchi:'inchi',inchiKey:'txt',molblock2d:'mol',molblock3d:'mol',sdf:'sdf',xyz:'xyz',pdb:'pdb'};
+  dlText(val,'molecule.'+( exts[key]||'txt'));
+}
+async function dlAllFormats() {
+  if (!State.formats) { await generateAllFormats(); }
+  if (!State.formats || typeof JSZip === 'undefined') { toast('JSZip not available','wrn'); return; }
+  var zip = new JSZip();
+  var fmts={smiles:'mol.smi',inchi:'mol.inchi',inchiKey:'mol.inchikey',molblock2d:'mol_2d.mol',molblock3d:'mol_3d.mol',sdf:'mol.sdf',xyz:'mol.xyz',pdb:'mol.pdb'};
+  for (var k in fmts) { if (State.formats[k]) zip.file(fmts[k], State.formats[k]); }
+  var blob = await zip.generateAsync({type:'blob'});
+  var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='molecule_formats.zip'; a.click();
+}
+function dlSVG() { if(State.mol2dSVG) dlText(State.mol2dSVG,'molecule.svg','image/svg+xml'); }
+function dlMolblock() { if(State.formats&&State.formats.molblock3d) dlText(State.formats.molblock3d,'molecule.mol'); else if(State.mol3dData&&State.mol3dData.molblock) dlText(State.mol3dData.molblock,'molecule.mol'); else toast('Generate 3D first','wrn'); }
+function dlPDB() { if(State.mol3dData&&State.mol3dData.pdb) dlText(State.mol3dData.pdb,'molecule.pdb'); else toast('Generate 3D first','wrn'); }
+function dlXYZ() { if(State.mol3dData&&State.mol3dData.xyz) dlText(State.mol3dData.xyz,'molecule.xyz'); else toast('Generate 3D first','wrn'); }
+async function render2DHD() {
+  if (!State.smiles) return;
+  try { var res=await api('/api/molecule/render-2d',{smiles:State.smiles,width:600,height:450}); show2DSVG('viz-2d',res.svg); toast('Hi-Def 2D rendered','suc'); } catch(e){ toast(e.message,'err'); }
+}
+
+/* ─── Optimization ─── */
+async function runOpt() {
+  if (!State.smiles) { toast('Load a molecule first','wrn'); return; }
+  loading('opt-results-card',true,'Optimizing...');
+  try {
+    var res = await api('/api/ase/optimize', {smiles:State.smiles, method:$('opt-method').value, calculator:$('opt-calc').value, fmax:parseFloat($('opt-fmax').value), steps:parseInt($('opt-steps').value)});
+    loading('opt-results-card',false);
+    destroyChart('energy-chart');
+    var ctx=$('energy-chart').getContext('2d');
+    State.charts['energy-chart'] = new Chart(ctx, {
+      type:'line', data:{labels:res.energyTrajectory.map(function(_,i){return i}),datasets:[{label:'Energy (eV)',data:res.energyTrajectory,borderColor:'#00e5ff',backgroundColor:'rgba(0,229,255,.08)',borderWidth:1.5,pointRadius:0,fill:true}]},
+      options:{responsive:true,scales:{x:{ticks:{color:'#3a5a78',font:{size:8}},title:{display:true,text:'Step',color:'#3a5a78',font:{family:'Orbitron',size:8}}},y:{ticks:{color:'#3a5a78',font:{size:9}},title:{display:true,text:'Energy (eV)',color:'#3a5a78',font:{family:'Orbitron',size:8}}}},plugins:{legend:{labels:{color:'#7899b4',font:{size:9}}}}}
+    });
+    $('opt-props').innerHTML = [propCell('Converged',res.converged?'Yes':'No','',res.converged?'ok':'bad'),propCell('Initial E',fmtNum(res.initialEnergy,4),'eV'),propCell('Final E',fmtNum(res.finalEnergy,4),'eV'),propCell('Delta E',fmtNum(res.energyChange,4),'eV'),propCell('Steps',res.numSteps),propCell('Max Force',fmtNum(res.maxForce,4),'eV/Ang')].join('');
+    $('bond-tb').innerHTML=(res.bondLengths||[]).map(function(b){return '<tr><td>'+b.sym1+'</td><td>'+b.sym2+'</td><td class="hi">'+b.length+'</td></tr>';}).join('');
+    $('angle-tb').innerHTML=(res.bondAngles||[]).map(function(a){return '<tr><td>'+a.sym1+'</td><td>'+a.symC+'</td><td>'+a.sym3+'</td><td class="hi">'+a.angle+'</td></tr>';}).join('');
+    toast('Optimization '+(res.converged?'converged':'stopped')+' in '+res.numSteps+' steps','suc');
+  } catch(e){loading('opt-results-card',false);toast(e.message,'err');}
+}
+
+async function runSP() {
+  if(!State.smiles){toast('Load molecule first','wrn');return;}
+  try {
+    var res=await api('/api/ase/single-point',{smiles:State.smiles,calculator:$('sp-calc').value});
+    $('sp-results').innerHTML='<div class="ct"><i class="fa-solid fa-bolt"></i> Single Point Results</div>'+[propCell('Total Energy',fmtNum(res.energy,6),'eV'),propCell('Max Force',fmtNum(res.maxForce,4),'eV/Ang'),propCell('RMS Force',fmtNum(res.rmsForce,4),'eV/Ang'),propCell('Atoms',res.symbols&&res.symbols.length||'--')].join('');
+    toast('Single point done','suc');
+  } catch(e){$('sp-results').innerHTML=alertBox(e.message,'err');toast(e.message,'err');}
+}
+
+async function runVib() {
+  if(!State.smiles){toast('Load molecule first','wrn');return;}
+  toast('Calculating frequencies...','inf');
+  try {
+    var res=await api('/api/ase/vibrations',{smiles:State.smiles,calculator:$('vib-calc').value});
+    if(res.error){toast(res.error,'err');return;}
+    var freqs=res.frequencies.filter(function(f){return f>0;});
+    destroyChart('vib-chart');
+    var ctx=$('vib-chart').getContext('2d');
+    State.charts['vib-chart']=new Chart(ctx,{type:'bar',data:{labels:freqs.map(function(f){return f.toFixed(0);}),datasets:[{data:freqs.map(function(){return 1;}),backgroundColor:'rgba(0,229,255,.6)',borderWidth:0,barThickness:3}]},
+      options:{responsive:true,plugins:{legend:{display:false}},scales:{x:{title:{display:true,text:'Frequency (cm-1)',color:'#3a5a78',font:{family:'Orbitron',size:8}},ticks:{display:false}},y:{display:false}}}});
+    $('vib-info').innerHTML=[propCell('Modes',res.numModes),propCell('ZPE',fmtNum(res.zeroPointEnergy,4),'eV'),propCell('Imaginary?',res.hasImaginaryModes?'Yes':'No','',res.hasImaginaryModes?'bad':'ok')].join('');
+    toast(res.numModes+' modes calculated','suc');
+  } catch(e){toast(e.message,'err');}
+}
+
+async function runMD() {
+  if(!State.smiles){toast('Load molecule first','wrn');return;}
+  toast('Running MD...','inf');
+  try {
+    var res=await api('/api/ase/molecular-dynamics',{smiles:State.smiles,temperature:parseFloat($('md-temp').value),timestep:parseFloat($('md-dt').value),steps:parseInt($('md-steps').value)});
+    destroyChart('md-chart');
+    var ctx=$('md-chart').getContext('2d');
+    State.charts['md-chart']=new Chart(ctx,{type:'line',
+      data:{labels:res.temperatures.map(function(_,i){return i;}),
+        datasets:[{label:'T(K)',data:res.temperatures,borderColor:'#ff2d78',backgroundColor:'rgba(255,45,120,.08)',borderWidth:1.5,pointRadius:0,fill:true,yAxisID:'y1'},
+                  {label:'Epot(eV)',data:res.potentialEnergies,borderColor:'#00e5ff',borderWidth:1.5,pointRadius:0,yAxisID:'y2'}]},
+      options:{responsive:true,scales:{x:{ticks:{color:'#3a5a78',font:{size:8}},title:{display:true,text:'Step',color:'#3a5a78',font:{family:'Orbitron',size:8}}},
+        y1:{position:'left',ticks:{color:'#ff2d78',font:{size:9}},title:{display:true,text:'T(K)',color:'#ff2d78',font:{family:'Orbitron',size:8}},grid:{color:'rgba(255,45,120,.05)'}},
+        y2:{position:'right',ticks:{color:'#00e5ff',font:{size:9}},title:{display:true,text:'Epot(eV)',color:'#00e5ff',font:{family:'Orbitron',size:8}},grid:{display:false}}},
+        plugins:{legend:{labels:{color:'#7899b4',font:{size:9}}}}}});
+    $('md-props').innerHTML=[propCell('Final T',fmtNum(res.finalTemperature,1),'K'),propCell('Avg T',fmtNum(res.avgTemperature,1),'K'),propCell('Avg Epot',fmtNum(res.avgPotentialEnergy,4),'eV'),propCell('Avg Ekin',fmtNum(res.avgKineticEnergy,4),'eV')].join('');
+    toast('MD simulation complete','suc');
+  } catch(e){toast(e.message,'err');}
+}
+
+/* ─── Quantum ─── */
+async function runQM() {
+  if(!State.smiles){toast('Load molecule first','wrn');return;}
+  var method=$('qm-method').value, basis=$('qm-basis').value;
+  $('qm-warn').style.display = basis!=='sto-3g'?'':'none';
+  loading('qm-results',true,'Running QM...');
+  toast('Running '+method+'/'+basis+'...','inf');
+  try {
+    var ep=method==='hf'?'/api/quantum/hf':'/api/quantum/dft';
+    var data=method==='hf'?{smiles:State.smiles,basis:basis,charge:parseInt($('qm-charge').value),spin:parseInt($('qm-spin').value)}:{smiles:State.smiles,functional:method,basis:basis,charge:parseInt($('qm-charge').value),spin:parseInt($('qm-spin').value)};
+    var res=await api(ep,data);
+    loading('qm-results',false);
+    $('qm-results').innerHTML='<div class="ct"><i class="fa-solid fa-table"></i> SCF Results</div><div class="pg2">'+[propCell('Method',res.method||'--'),propCell('Basis',res.basis||'--'),propCell('Converged',res.converged?'Yes':'No','',res.converged?'ok':'bad'),propCell('E_total',fmtNum(res.totalEnergy_hartree,6),'Eh'),propCell('E_total',fmtNum(res.totalEnergy_eV,3),'eV'),propCell('HOMO',fmtNum(res.homoEnergy_eV,4),'eV'),propCell('LUMO',fmtNum(res.lumoEnergy_eV,4),'eV'),propCell('Gap',fmtNum(res.homoLumoGap_eV,4),'eV'),propCell('IP',fmtNum(res.ionizationPotential_eV,4),'eV'),propCell('Dipole',res.dipoleMoment&&res.dipoleMoment.magnitude!=null?fmtNum(res.dipoleMoment.magnitude,4):'--','D')].join('')+'</div>';
+    if(res.mullikenCharges&&res.atomSymbols){
+      $('qm-charges-card').style.display='';
+      destroyChart('charges-chart');
+      var ctx=$('charges-chart').getContext('2d');
+      State.charts['charges-chart']=new Chart(ctx,{type:'bar',data:{labels:res.atomSymbols.map(function(s,i){return s+(i+1);}),datasets:[{label:'Mulliken Charge',data:res.mullikenCharges,backgroundColor:res.mullikenCharges.map(function(c){return c>0?'rgba(255,45,120,.7)':'rgba(0,229,255,.7)';}),borderWidth:0}]},
+        options:{responsive:true,scales:{x:{ticks:{color:'#3a5a78',font:{size:8}}},y:{ticks:{color:'#3a5a78',font:{size:9}},title:{display:true,text:'Charge(e)',color:'#3a5a78',font:{family:'Orbitron',size:8}}}},plugins:{legend:{labels:{color:'#7899b4',font:{size:9}}}}}});
+    }
+    toast(method+'/'+basis+' done','suc');
+  } catch(e){loading('qm-results',false);$('qm-results').innerHTML=alertBox(e.message,'err');toast(e.message,'err');}
+}
+
+async function runMO() {
+  if(!State.smiles){toast('Load molecule first','wrn');return;}
+  loading('mo-summary',true,'Analyzing MOs...');
+  try {
+    var res=await api('/api/quantum/molecular-orbitals',{smiles:State.smiles,basis:$('mo-basis').value,method:$('mo-method').value});
+    loading('mo-summary',false);
+    $('mo-summary').innerHTML='<div class="ct"><i class="fa-solid fa-stairs"></i> MO Summary</div>'+[propCell('HOMO',fmtNum(res.homoEnergy_eV,4),'eV'),propCell('LUMO',fmtNum(res.lumoEnergy_eV,4),'eV'),propCell('Gap',fmtNum(res.homoLumoGap_eV,4),'eV'),propCell('IP',fmtNum(res.ionizationPotential_eV,4),'eV'),propCell('EA',fmtNum(res.electronAffinity_eV,4),'eV'),propCell('Chemical mu',fmtNum(res.chemicalPotential_eV,4),'eV'),propCell('Hardness eta',fmtNum(res.chemicalHardness_eV,4),'eV'),propCell('Electroneg. chi',fmtNum(res.electronegativity_eV,4),'eV')].join('');
+    $('mo-tb').innerHTML=(res.molecularOrbitals||[]).map(function(mo){return '<tr class="'+(mo.label==='HOMO'||mo.label==='LUMO'?'hi':'')+'"><td>'+(mo.index+1)+'</td><td style="color:'+(mo.label.includes('HOMO')?'#00e5ff':mo.label.includes('LUMO')?'#ff2d78':'#7899b4')+'">'+(mo.label)+'</td><td>'+mo.energy_eV.toFixed(4)+'</td><td>'+mo.occupation+'</td></tr>';}).join('');
+    var mos=res.molecularOrbitals||[], nOcc=res.numOccupied;
+    var start=Math.max(0,nOcc-6), end=Math.min(mos.length,nOcc+6), slice=mos.slice(start,end);
+    destroyChart('mo-diagram');
+    var ctx=$('mo-diagram').getContext('2d');
+    State.charts['mo-diagram']=new Chart(ctx,{type:'bar',data:{labels:slice.map(function(m){return m.label;}),datasets:[{data:slice.map(function(m){return m.energy_eV;}),backgroundColor:slice.map(function(m){return m.occupation>0?'rgba(0,229,255,.7)':'rgba(255,45,120,.6)';}),borderWidth:0,borderRadius:2}]},
+      options:{responsive:true,scales:{x:{ticks:{color:'#3a5a78',font:{family:'Orbitron',size:7}}},y:{ticks:{color:'#3a5a78',font:{size:9}},title:{display:true,text:'Energy(eV)',color:'#3a5a78',font:{family:'Orbitron',size:8}}}},plugins:{legend:{display:false}}}});
+    toast('MO analysis complete','suc');
+  } catch(e){loading('mo-summary',false);$('mo-summary').innerHTML=alertBox(e.message,'err');toast(e.message,'err');}
+}
+
+async function runTDDFT() {
+  if(!State.smiles){toast('Load molecule first','wrn');return;}
+  toast('Running TDDFT...','inf');
+  try {
+    var res=await api('/api/quantum/tddft',{smiles:State.smiles,functional:$('td-func').value,basis:$('td-basis').value,nstates:parseInt($('td-states').value)});
+    $('excit-tb').innerHTML=(res.excitations||[]).map(function(e){return '<tr><td>'+e.state+'</td><td class="hi">'+(e.excitationEnergy_nm&&e.excitationEnergy_nm.toFixed(1)||'--')+'</td><td>'+(e.excitationEnergy_eV&&e.excitationEnergy_eV.toFixed(4)||'--')+'</td><td>'+(e.oscillatorStrength&&e.oscillatorStrength.toFixed(4)||'--')+'</td></tr>';}).join('');
+    if(res.uvvisSpectrum){
+      destroyChart('uvvis-chart');
+      var ctx=$('uvvis-chart').getContext('2d');
+      var spec=res.uvvisSpectrum;
+      State.charts['uvvis-chart']=new Chart(ctx,{type:'line',data:{labels:spec.wavelengths.map(function(w){return w.toFixed(0);}),datasets:[{label:'Absorbance',data:spec.intensities,borderColor:'#00e5ff',backgroundColor:'rgba(0,229,255,.1)',borderWidth:1.5,pointRadius:0,fill:true}]},
+        options:{responsive:true,scales:{x:{ticks:{color:'#3a5a78',font:{size:8},maxTicksLimit:10},title:{display:true,text:'Wavelength (nm)',color:'#3a5a78',font:{family:'Orbitron',size:8}}},y:{ticks:{color:'#3a5a78',font:{size:9}},title:{display:true,text:'Norm. Abs.',color:'#3a5a78',font:{family:'Orbitron',size:8}}}},plugins:{legend:{labels:{color:'#7899b4',font:{size:9}}}}}});
+    }
+    toast('TDDFT complete','suc');
+  } catch(e){toast(e.message,'err');}
+}
+
+async function runPop() {
+  if(!State.smiles){toast('Load molecule first','wrn');return;}
+  try {
+    var res=await api('/api/quantum/population',{smiles:State.smiles,basis:$('pop-basis').value,method:$('pop-method').value});
+    var dip=res.dipoleMoment;
+    $('pop-dipole').innerHTML='<div class="ct"><i class="fa-solid fa-magnet"></i> Dipole Moment</div>'+[propCell('|mu|',fmtNum(dip&&dip.magnitude,4),'D'),propCell('mux',fmtNum(dip&&dip.x,4),'D'),propCell('muy',fmtNum(dip&&dip.y,4),'D'),propCell('muz',fmtNum(dip&&dip.z,4),'D')].join('');
+    if(res.mullikenCharges&&res.atoms){
+      destroyChart('pop-chart');
+      var ctx=$('pop-chart').getContext('2d');
+      State.charts['pop-chart']=new Chart(ctx,{type:'bar',data:{labels:res.atoms.map(function(s,i){return s+(i+1);}),datasets:[{label:'Mulliken',data:res.mullikenCharges,backgroundColor:'rgba(0,229,255,.6)',borderWidth:0},{label:'Lowdin',data:res.lowdinCharges||res.mullikenCharges,backgroundColor:'rgba(168,85,247,.5)',borderWidth:0}]},
+        options:{responsive:true,scales:{x:{ticks:{color:'#3a5a78',font:{size:8}}},y:{ticks:{color:'#3a5a78',font:{size:9}}}},plugins:{legend:{labels:{color:'#7899b4',font:{size:9}}}}}});
+    }
+    toast('Population analysis complete','suc');
+  } catch(e){toast(e.message,'err');}
+}
+
+async function runMP2() {
+  if(!State.smiles){toast('Load molecule first','wrn');return;}
+  loading('mp2-results',true,'Running MP2...');
+  try {
+    var res=await api('/api/quantum/mp2',{smiles:State.smiles,basis:$('mp2-basis').value});
+    loading('mp2-results',false);
+    $('mp2-results').innerHTML='<div class="ct"><i class="fa-solid fa-table"></i> MP2 Results</div>'+[propCell('HF Energy',fmtNum(res.hfEnergy,6),'Eh'),propCell('MP2 Energy',fmtNum(res.mp2Energy,6),'Eh'),propCell('Correlation E',fmtNum(res.mp2CorrelationEnergy,6),'Eh'),propCell('Basis',res.basis)].join('');
+    toast('MP2 complete','suc');
+  } catch(e){loading('mp2-results',false);$('mp2-results').innerHTML=alertBox(e.message,'err');toast(e.message,'err');}
+}
+
+/* ─── Database ─── */
+async function searchPubChem() {
+  var q=$('pc-query').value.trim(), t=$('pc-type').value; if(!q) return;
+  $('pc-results').innerHTML='<div style="grid-column:1/-1;text-align:center;padding:20px"><div class="spin2" style="margin:0 auto"></div></div>';
+  try {
+    var res=await api('/api/external/pubchem/search',{query:q,queryType:t});
+    $('pc-results').innerHTML=(res.results||[]).map(function(m){
+      var safeSmiles=(m.smiles||'').replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+      return '<div class="drc" onclick="loadMol(\''+safeSmiles+'\')"><div class="drc-name">'+(m.iupacName||m.formula||'Unknown')+'</div><div class="drc-id">CID: '+m.cid+'</div><div class="drc-props">'+
+        (m.formula?'<span class="dpp">'+m.formula+'</span>':'')+(m.MW?'<span class="dpp">MW:'+m.MW+'</span>':'')+(m.xlogP!=null?'<span class="dpp">LogP:'+m.xlogP+'</span>':'')+(m.tpsa!=null?'<span class="dpp">TPSA:'+m.tpsa+'</span>':'')+'</div></div>';
+    }).join('')||'<div class="al inf" style="grid-column:1/-1"><i class="fa-solid fa-circle-info"></i> No results</div>';
+    toast(res.count+' PubChem results','suc');
+  } catch(e){$('pc-results').innerHTML=alertBox(e.message,'err');toast(e.message,'err');}
+}
+
+async function searchChEMBL() {
+  var q=$('chembl-query').value.trim(); if(!q) return;
+  $('chembl-results').innerHTML='<div style="grid-column:1/-1;text-align:center;padding:20px"><div class="spin2" style="margin:0 auto"></div></div>';
+  try {
+    var res=await api('/api/external/chembl/search',{query:q});
+    $('chembl-results').innerHTML=(res.results||[]).map(function(m){
+      var safeSmiles=(m.smiles||'').replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+      return '<div class="drc"'+(m.smiles?' onclick="loadMol(\''+safeSmiles+'\')"':'')+'>'+
+        '<div class="drc-name">'+(m.name||'Unknown')+'</div><div class="drc-id">'+m.chemblId+'</div>'+
+        '<div class="drc-props">'+(m.MW?'<span class="dpp">MW:'+m.MW+'</span>':'')+(m.logP!=null?'<span class="dpp">LogP:'+m.logP+'</span>':'')+(m.maxPhase!=null?'<span class="dpp">Phase:'+m.maxPhase+'</span>':'')+'</div></div>';
+    }).join('')||alertBox('No results','inf');
+    toast(res.count+' ChEMBL results','suc');
+  } catch(e){$('chembl-results').innerHTML=alertBox(e.message,'err');}
+}
+
+async function searchUniChem() {
+  var ik=$('uc-inchikey').value.trim(); if(!ik) return;
+  try {
+    var res=await api('/api/external/unichem/search',{inchiKey:ik});
+    var results=Array.isArray(res.results)?res.results:[];
+    $('unichem-results').innerHTML=results.length>0
+      ?'<div class="card2"><div class="ct"><i class="fa-solid fa-link"></i> Cross-references ('+results.length+')</div>'+results.map(function(r){return '<div class="vi"><i class="fa-solid fa-arrow-right" style="color:var(--cyan)"></i> Source '+r.src_id+': <a href="'+(r.src_url||'#')+'" target="_blank" style="color:var(--cyan)">'+(r.src_compound_id||'--')+'</a></div>';}).join('')+'</div>'
+      :alertBox('No cross-references found','wrn');
+  } catch(e){$('unichem-results').innerHTML=alertBox(e.message,'err');}
+}
+
+async function resolveOPSIN() {
+  var name=$('opsin-name').value.trim(); if(!name) return;
+  $('opsin-results').innerHTML=alertBox('Resolving via OPSIN...','inf');
+  try {
+    var res=await api('/api/external/opsin/name-to-smiles',{name:name});
+    var safeSmiles=(res.smiles||'').replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+    $('opsin-results').innerHTML='<div class="card2"><div class="ct"><i class="fa-solid fa-check" style="color:var(--green)"></i> '+name+'</div><div class="cb">'+escHTML(res.smiles)+'</div><button class="btn-c mt-2" onclick="loadMol(\''+safeSmiles+'\')"><i class="fa-solid fa-upload"></i> Load Molecule</button></div>';
+    if(res.svg2d){$('opsin-results').innerHTML+='<div class="card2 mt-3"><div class="ct">2D Structure</div><div class="m2d">'+res.svg2d+'</div></div>';}
+  } catch(e){$('opsin-results').innerHTML=alertBox(e.message,'err');}
+}
+
+async function getBioactivity() {
+  var id=$('bioact-id').value.trim(); if(!id) return;
+  try {
+    var res=await api('/api/external/chembl/bioactivity/'+id);
+    $('bioact-results').innerHTML='<div class="card2"><div class="ct"><i class="fa-solid fa-vial"></i> '+id+' -- '+res.count+' activities</div><div style="overflow-x:auto"><table class="ct2"><thead><tr><th>Target</th><th>Assay</th><th>Type</th><th>Value</th><th>Units</th><th>pChEMBL</th></tr></thead><tbody>'+
+      (res.activities||[]).map(function(a){return '<tr><td style="max-width:120px;overflow:hidden;text-overflow:ellipsis">'+(a.targetName||'--')+'</td><td>'+(a.assayType||'--')+'</td><td class="hi">'+(a.standardType||'--')+'</td><td>'+(a.standardValue||'--')+'</td><td>'+(a.standardUnits||'--')+'</td><td>'+(a.pChembl||'--')+'</td></tr>';}).join('')+'</tbody></table></div></div>';
+  } catch(e){$('bioact-results').innerHTML=alertBox(e.message,'err');}
+}
+
+/* ─── Batch ─── */
+async function runBatch() {
+  var lines=$('batch-inp').value.trim().split('\n').filter(Boolean);
+  if(lines.length===0){toast('Enter SMILES list','wrn');return;}
+  if(lines.length>100){toast('Max 100 molecules','wrn');return;}
+  $('batch-prog-wrap').style.display='';
+  $('batch-cnt').textContent=lines.length;
+  $('batch-pb').style.width='0%';
+  try {
+    var res=await api('/api/batch/properties',{smilesList:lines});
+    State.batchResults=res.results;
+    $('batch-pb').style.width='100%';
+    setTimeout(function(){$('batch-prog-wrap').style.display='none';},1000);
+    $('batch-res-card').style.display='';
+    $('batch-summ').textContent=res.results.filter(function(r){return !r.error;}).length+' / '+res.total+' successful';
+    $('batch-tb').innerHTML=res.results.map(function(r,i){
+      if(r.error) return '<tr><td>'+(i+1)+'</td><td style="color:var(--magenta)">'+(r.smiles||'').substring(0,25)+'</td><td colspan="9" style="color:var(--magenta)">'+r.error+'</td></tr>';
+      var p=r.properties; var lip=p.lipinskiViolations;
+      return '<tr><td>'+(i+1)+'</td><td style="font-family:var(--fC);font-size:9px;max-width:100px;overflow:hidden;text-overflow:ellipsis" title="'+r.smiles+'">'+(r.smiles||'').substring(0,16)+'...</td><td class="hi">'+(p.formula||'--')+'</td><td>'+(p.avgMW&&p.avgMW.toFixed(2)||'--')+'</td><td>'+(p.logP&&p.logP.toFixed(2)||'--')+'</td><td>'+(p.tpsa&&p.tpsa.toFixed(1)||'--')+'</td><td>'+(p.hBondDonors!=null?p.hBondDonors:'--')+'</td><td>'+(p.hBondAcceptors!=null?p.hBondAcceptors:'--')+'</td><td>'+(p.numRotatableBonds!=null?p.numRotatableBonds:'--')+'</td><td style="color:'+(p.qed>0.6?'var(--green)':p.qed>0.3?'var(--amber)':'var(--magenta)')+'">'+(p.qed&&p.qed.toFixed(3)||'--')+'</td><td><span class="fbadge '+(lip&&lip.pass?'pass':'fail')+'">'+(lip&&lip.pass?'PASS':(lip&&lip.count||'?')+'F')+'</span></td></tr>';
+    }).join('');
+    toast('Batch done: '+res.total+' molecules','suc');
+  } catch(e){toast(e.message,'err');$('batch-prog-wrap').style.display='none';}
+}
+
+function exportBatchCSV(){
+  if(!State.batchResults.length){toast('Run batch first','wrn');return;}
+  var header='SMILES,Formula,MW,LogP,TPSA,HBD,HBA,RotBonds,QED,LipinskiPass';
+  var rows=State.batchResults.filter(function(r){return !r.error;}).map(function(r){var p=r.properties;return [r.smiles,p.formula,p.avgMW,p.logP,p.tpsa,p.hBondDonors,p.hBondAcceptors,p.numRotatableBonds,p.qed,p.lipinskiViolations&&p.lipinskiViolations.pass].join(',');});
+  dlText([header].concat(rows).join('\n'),'batch_results.csv','text/csv');
+}
+function exportBatchJSON(){if(!State.batchResults.length){toast('Run batch first','wrn');return;}dlText(JSON.stringify(State.batchResults,null,2),'batch_results.json','application/json');}
+function clearBatch(){$('batch-inp').value='';$('batch-res-card').style.display='none';State.batchResults=[];}
+
+/* ─── Compare ─── */
+async function runCompare() {
+  var s1=$('cmp1').value.trim(), s2=$('cmp2').value.trim();
+  if(!s1||!s2){toast('Enter both SMILES','wrn');return;}
+  toast('Comparing molecules...','inf');
+  try {
+    var res=await api('/api/molecule/compare',{smiles1:s1,smiles2:s2});
+    $('cmp-results').style.display='';
+    show2DSVG('cmp-2d-1',res.molecule1.svg2d); show2DSVG('cmp-2d-2',res.molecule2.svg2d);
+    function pc2(p){return [propCell('Formula',p.formula||'--'),propCell('MW',fmtNum(p.avgMW,2),'g/mol'),propCell('LogP',fmtNum(p.logP,3)),propCell('QED',fmtNum(p.qed,3),'',p.qed>0.6?'ok':p.qed>0.3?'warn':'bad')].join('');}
+    $('cmp-props-1').innerHTML=pc2(res.molecule1.properties);
+    $('cmp-props-2').innerHTML=pc2(res.molecule2.properties);
+    var sim=res.similarity.similarity;
+    if(sim){$('cmp-sim').innerHTML=Object.entries(sim).filter(function(e){return e[1]!=null;}).map(function(e){return '<div><div style="font-family:var(--fH);font-size:8px;letter-spacing:1px;color:var(--t2);margin-bottom:3px">'+e[0].toUpperCase()+'</div><div style="display:flex;align-items:center;gap:8px"><div class="sbar"><div class="f" style="width:'+(e[1]*100).toFixed(1)+'%"></div></div><div class="sv">'+e[1].toFixed(4)+'</div></div></div>';}).join('');}
+    var diffs=res.propertyDifferences;
+    if(diffs&&Object.keys(diffs).length>0){
+      destroyChart('cmp-delta-chart');
+      var ctx=$('cmp-delta-chart').getContext('2d'); var props=Object.keys(diffs);
+      State.charts['cmp-delta-chart']=new Chart(ctx,{type:'bar',data:{labels:props,datasets:[{label:'Mol A',data:props.map(function(k){return diffs[k].mol1;}),backgroundColor:'rgba(0,229,255,.6)',borderWidth:0},{label:'Mol B',data:props.map(function(k){return diffs[k].mol2;}),backgroundColor:'rgba(168,85,247,.6)',borderWidth:0}]},
+        options:{responsive:true,scales:{x:{ticks:{color:'#3a5a78',font:{family:'Orbitron',size:8}}},y:{ticks:{color:'#3a5a78',font:{size:9}}}},plugins:{legend:{labels:{color:'#7899b4',font:{size:9}}}}}});
+    }
+    toast('Comparison complete','suc');
+  } catch(e){toast(e.message,'err');}
+}
+
+/* ─── API Health ─── */
+async function checkAPIHealth() {
+  try {
+    var res=await fetch(API+'/api/health'); var data=await res.json();
+    var mods=Object.entries(data.modules||{}).filter(function(e){return e[1];}).map(function(e){return e[0].toUpperCase();});
+    $('status-txt').textContent='Modules: '+(mods.join(' . ')||'None');
+    toast('API ready -- '+mods.length+' modules active','suc');
+  } catch(e) {
+    $('status-txt').textContent='Demo Mode (API offline)';
+    var st=$('api-status');
+    st.style.background='rgba(255,179,0,.06)';
+    st.style.borderColor='rgba(255,179,0,.2)';
+    var dot=st.querySelector('.dot'); if(dot){dot.style.background='var(--amber)';}
+    toast('Backend offline -- some features unavailable','wrn');
+  }
+}
+
+/* ─── Init ─── */
+window.addEventListener('DOMContentLoaded', function() {
+  setTimeout(checkAPIHealth, 500);
+  $('tb-smiles').addEventListener('keydown', function(e) { if(e.key==='Enter') analyzeTopbar(); });
+  setTimeout(function() { loadMol('CC(=O)Oc1ccccc1C(=O)O'); }, 1400);
+});
+</script>
+</body>
+</html>
